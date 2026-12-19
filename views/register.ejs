@@ -1,0 +1,120 @@
+<%- include("partials/head", { title }) %>
+
+<main class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-umy-50 via-white to-emerald-50">
+  <div class="w-full max-w-md space-y-5">
+    <div class="text-center space-y-1.5">
+      <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-umy-600 text-white shadow-sm text-xl">
+        🚲
+      </div>
+      <h1 class="text-xl font-bold text-slate-900">Registrasi Mahasiswa TapRide UMY</h1>
+      <p class="text-xs text-slate-500">Hanya untuk mahasiswa aktif UMY dengan email resmi @mail.umy.ac.id</p>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+      <form id="reg-form" class="space-y-3.5" novalidate>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>
+          <input id="reg-name" type="text" placeholder="Contoh: Nafis Spalanzani Indiarto"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 outline-none focus:border-umy-600" />
+          <p id="err-full_name" class="text-xs text-red-600 mt-1 hidden"></p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">NIM (11 Digit Angka UMY)</label>
+          <input id="reg-nim" type="text" inputmode="numeric" maxlength="11" placeholder="20240140099"
+            class="w-full px-3.5 py-2.5 text-sm font-mono rounded-xl border border-slate-200 outline-none focus:border-umy-600" />
+          <p id="err-nim" class="text-xs text-red-600 mt-1 hidden"></p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Email Kampus (@mail.umy.ac.id)</label>
+          <input id="reg-email" type="email" placeholder="nama.mahasiswa@mail.umy.ac.id"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 outline-none focus:border-umy-600" />
+          <p id="err-email" class="text-xs text-red-600 mt-1 hidden"></p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Kata Sandi (Min. 8 Karakter)</label>
+          <div class="relative">
+            <input id="reg-pass" type="password" placeholder="Minimal 8 karakter"
+              class="w-full pl-3.5 pr-11 py-2.5 text-sm rounded-xl border border-slate-200 outline-none focus:border-umy-600" />
+            <button type="button" data-toggle-password="reg-pass" aria-label="Lihat kata sandi" title="Lihat / sembunyikan kata sandi"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-1 text-xs font-semibold text-slate-500 hover:text-umy-700">
+              👁
+            </button>
+          </div>
+          <p id="err-password" class="text-xs text-red-600 mt-1 hidden"></p>
+        </div>
+
+        <button id="reg-submit" type="submit"
+          class="w-full py-2.5 rounded-xl bg-umy-600 hover:bg-umy-700 disabled:opacity-60 text-white font-semibold text-sm transition">
+          Daftar Sebagai Mahasiswa
+        </button>
+      </form>
+
+      <div class="rounded-xl bg-umy-50 border border-umy-100 p-3 text-[11px] text-umy-900">
+        ✓ Sesuai UU PDP No. 27/2022, kami tidak meminta NIK KTP, foto KTM, maupun alamat rumah. Akun Petugas &amp; Admin hanya dibuat oleh Admin Kampus.
+      </div>
+
+      <div class="text-center pt-1">
+        <a href="/login" class="text-xs font-semibold text-slate-600 hover:text-umy-700">&larr; Kembali ke Halaman Login</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="/public/js/app-common.js"></script>
+<script>
+  const STUDENT_EMAIL_REGEX = /^[a-z0-9._%+-]+@mail\.umy\.ac\.id$/i;
+  const NIM_REGEX = /^\d{11}$/;
+  const nimEl = document.getElementById("reg-nim");
+  nimEl.addEventListener("input", () => {
+    nimEl.value = nimEl.value.replace(/\D/g, "").slice(0, 11);
+  });
+
+  function showFieldErr(name, msg) {
+    const el = document.getElementById("err-" + name);
+    if (!el) return;
+    if (msg) { el.textContent = msg; el.classList.remove("hidden"); }
+    else { el.textContent = ""; el.classList.add("hidden"); }
+  }
+
+  document.getElementById("reg-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const full_name = document.getElementById("reg-name").value.trim();
+    const nim = nimEl.value.trim();
+    const email = document.getElementById("reg-email").value.trim().toLowerCase();
+    const password = document.getElementById("reg-pass").value;
+
+    let ok = true;
+    showFieldErr("full_name", full_name.length < 3 ? "Nama lengkap minimal 3 karakter." : "");
+    if (full_name.length < 3) ok = false;
+    showFieldErr("nim", !NIM_REGEX.test(nim) ? "NIM wajib tepat 11 digit angka sesuai format UMY." : "");
+    if (!NIM_REGEX.test(nim)) ok = false;
+    showFieldErr("email", !STUDENT_EMAIL_REGEX.test(email) ? "Registrasi mahasiswa wajib email @mail.umy.ac.id." : "");
+    if (!STUDENT_EMAIL_REGEX.test(email)) ok = false;
+    showFieldErr("password", password.length < 8 ? "Kata sandi minimal 8 karakter." : "");
+    if (password.length < 8) ok = false;
+    if (!ok) return;
+
+    const btn = document.getElementById("reg-submit");
+    btn.disabled = true;
+    btn.textContent = "Mendaftarkan Akun...";
+    const res = await TapRide.apiFetch("/api/auth/register", {
+      method: "POST",
+      body: JSON.stringify({ full_name, nim, email, password }),
+    });
+    btn.disabled = false;
+    btn.textContent = "Daftar Sebagai Mahasiswa";
+
+    if (!res.ok) {
+      if (res.fieldErrors) Object.entries(res.fieldErrors).forEach(([k, v]) => showFieldErr(k, v));
+      TapRide.showToast("error", res.error || "Registrasi gagal.");
+      return;
+    }
+    TapRide.showToast("success", "Akun mahasiswa berhasil dibuat!");
+    window.location.href = res.data.redirectTo;
+  });
+</script>
+</body>
+</html>

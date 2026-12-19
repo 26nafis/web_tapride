@@ -1,0 +1,205 @@
+:root {
+  --umy-50: #eefbf3;
+  --umy-100: #d6f5e3;
+  --umy-600: #178556;
+  --umy-700: #136a46;
+  --umy-800: #125439;
+  --umy-900: #104530;
+}
+
+body {
+  background-color: #f6faf7;
+  color: #0f172a;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.elastic-scroll {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.toast-enter {
+  animation: slideIn 0.2s ease-out;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes qrScanLine {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(156px); }
+}
+
+.qr-scan-line {
+  animation: qrScanLine 2.2s ease-in-out infinite;
+}
+
+/* ============================================================================
+   DARK MODE (Mode Gelap TapRide UMY — kontras tinggi & ramah mata)
+   ============================================================================ */
+html.dark body {
+  background-color: #0b1411 !important;
+  color: #e2e8f0 !important;
+}
+
+html.dark main,
+html.dark .bg-\[\#f6faf7\],
+html.dark .bg-\[\#f2f7f4\],
+html.dark .bg-gradient-to-br,
+html.dark .bg-gradient-to-b {
+  background: #0b1411 !important;
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/95,
+html.dark .bg-white\/90,
+html.dark .bg-white\/80 {
+  background-color: #13201b !important;
+}
+
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-50\/60,
+html.dark .bg-slate-50\/50,
+html.dark .bg-slate-100 {
+  background-color: #182923 !important;
+}
+
+html.dark .bg-slate-200 {
+  background-color: #233830 !important;
+}
+
+html.dark .bg-umy-50,
+html.dark .bg-umy-50\/70,
+html.dark .bg-umy-50\/60,
+html.dark .bg-umy-50\/40,
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/70,
+html.dark .bg-emerald-50\/30 {
+  background-color: #112b21 !important;
+}
+
+html.dark .bg-umy-100,
+html.dark .bg-emerald-100 {
+  background-color: #163d2d !important;
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/40,
+html.dark .bg-amber-50\/30 {
+  background-color: #292011 !important;
+}
+
+html.dark .bg-red-50,
+html.dark .bg-red-50\/40 {
+  background-color: #2b1417 !important;
+}
+
+html.dark .bg-blue-50 {
+  background-color: #112136 !important;
+}
+
+/* Borders */
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-200\/90,
+html.dark .border-slate-200\/70,
+html.dark .border-slate-300,
+html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #243830 !important;
+}
+
+html.dark .border-umy-100,
+html.dark .border-umy-200,
+html.dark .border-umy-300,
+html.dark .border-emerald-200,
+html.dark .border-emerald-300 {
+  border-color: #1f543e !important;
+}
+
+html.dark .border-amber-200,
+html.dark .border-amber-300 {
+  border-color: #5c4316 !important;
+}
+
+html.dark .border-red-200 {
+  border-color: #5e2228 !important;
+}
+
+/* Text colors */
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+  color: #f1f5f9 !important;
+}
+
+html.dark .text-slate-700,
+html.dark .text-slate-600 {
+  color: #cbd5e1 !important;
+}
+
+html.dark .text-slate-500,
+html.dark .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
+html.dark .text-umy-900,
+html.dark .text-umy-800,
+html.dark .text-umy-700,
+html.dark .text-emerald-900,
+html.dark .text-emerald-800,
+html.dark .text-emerald-700 {
+  color: #6ee7b7 !important;
+}
+
+html.dark .text-amber-900,
+html.dark .text-amber-800 {
+  color: #fcd34d !important;
+}
+
+html.dark .text-red-800,
+html.dark .text-red-700 {
+  color: #fca5a5 !important;
+}
+
+html.dark .text-blue-800,
+html.dark .text-blue-700 {
+  color: #93c5fd !important;
+}
+
+/* Form controls */
+html.dark input:not([type="checkbox"]),
+html.dark select,
+html.dark textarea {
+  background-color: #0e1915 !important;
+  color: #f1f5f9 !important;
+  border-color: #294238 !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748b !important;
+}
+
+/* Hover states */
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-umy-50:hover,
+html.dark .hover\:bg-umy-50\/60:hover {
+  background-color: #1c3129 !important;
+}
+
+/* Pertahankan latar putih murni pada gambar QR Code agar kamera tetap 100% mudah memindai */
+html.dark #petugas-qr-img {
+  background-color: #ffffff !important;
+  border-radius: 0.75rem;
+}
+
+/* Toggle button styling in dark mode */
+html.dark #theme-toggle-btn {
+  background-color: #162620 !important;
+  border-color: #2b453a !important;
+  color: #e2e8f0 !important;
+}

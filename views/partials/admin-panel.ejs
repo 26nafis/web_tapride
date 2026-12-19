@@ -1,0 +1,235 @@
+<div id="admin-root"
+  data-demo-mode="<%= demoMode ? 'true' : 'false' %>"
+  data-stage-mode="<%= stageMode %>"
+  class="bg-white border border-slate-200/90 shadow-sm flex flex-col overflow-hidden <%= demoMode ? 'rounded-2xl' : 'max-w-7xl mx-auto my-4 rounded-2xl min-h-[780px]' %>">
+
+  <!-- Header -->
+  <header class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-white">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-umy-700 text-white flex items-center justify-center text-base">🔧</div>
+      <div>
+        <h1 class="text-sm font-bold text-slate-900">Panel Admin Kampus &amp; Teknisi</h1>
+        <p class="text-[11px] text-slate-500"><%= user.full_name %> • Kontrol Armada, Mekanik, Eskalasi &amp; IoT Smart-Lock</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <select id="admin-stage-select" class="px-3 py-1.5 rounded-xl border border-umy-200 bg-umy-50 text-umy-900 text-xs font-semibold">
+        <option value="TAHAP_1" <%= stageMode === 'TAHAP_1' ? 'selected' : '' %>>Tahap 1: Uji Coba 2 Pos (Software-Only)</option>
+        <option value="TAHAP_2" <%= stageMode === 'TAHAP_2' ? 'selected' : '' %>>Tahap 2: Smart-Lock IoT + QR</option>
+      </select>
+
+      <% if (!demoMode) { %>
+        <a href="/demo-sinkron" class="px-3 py-1.5 rounded-xl bg-umy-600 hover:bg-umy-700 text-white text-xs font-semibold transition">
+          ▶ Mode Demo Sinkron
+        </a>
+        <button type="button" onclick="TapRide.logout()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-red-600 hover:bg-red-50">
+          Keluar
+        </button>
+      <% } %>
+    </div>
+  </header>
+
+  <!-- 4 Tab Navigasi -->
+  <div class="px-5 pt-2.5 border-b border-slate-100 flex gap-1.5 overflow-x-auto">
+    <button type="button" data-admin-tab="ringkasan" class="admin-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-semibold border-b-2 border-umy-600 text-umy-800 bg-umy-50/70 whitespace-nowrap">
+      Ringkasan
+    </button>
+    <button type="button" data-admin-tab="log" class="admin-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-semibold border-b-2 border-transparent text-slate-500 whitespace-nowrap flex items-center gap-1.5">
+      Log Peminjaman <span id="admin-badge-log" class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">0</span>
+    </button>
+    <button type="button" data-admin-tab="tiket_akun" class="admin-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-semibold border-b-2 border-transparent text-slate-500 whitespace-nowrap flex items-center gap-1.5">
+      Tiket &amp; Akun <span id="admin-badge-tiket" class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">0</span>
+    </button>
+    <button type="button" data-admin-tab="iot" class="admin-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-semibold border-b-2 border-transparent text-slate-500 whitespace-nowrap">
+      Perangkat IoT
+    </button>
+  </div>
+
+  <!-- Konten -->
+  <div class="p-5 space-y-5 overflow-y-auto">
+    <!-- TAB 1: RINGKASAN -->
+    <section id="admin-tab-ringkasan" class="space-y-5">
+      <div id="admin-kpi-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+      <div class="rounded-2xl border border-slate-200 p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Utilisasi 9 Pos Kampus UMY</h2>
+            <p class="text-xs text-slate-500">Pantauan trafik peminjaman &amp; pengembalian per pos sebagai dasar evaluasi ekspansi</p>
+          </div>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-umy-50 text-umy-800 border border-umy-200">Data SQL Real-Time</span>
+        </div>
+        <div id="admin-util-chart" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LOG PEMINJAMAN -->
+    <section id="admin-tab-log" class="hidden space-y-3.5">
+      <div class="flex flex-wrap gap-2 items-center">
+        <input id="admin-log-search" type="text" placeholder="Cari TRX, Nama, NIM, atau Unit..."
+          class="flex-1 min-w-[200px] px-3.5 py-2 text-xs rounded-xl border border-slate-200 outline-none focus:border-umy-600" />
+        <select id="admin-log-station" class="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white">
+          <option value="">Semua Pos</option>
+          <% ["P1","P2","P3","P4","P5","P6","P7","P8","P9"].forEach(p => { %>
+            <option value="<%= p %>">Pos <%= p %></option>
+          <% }) %>
+        </select>
+        <select id="admin-log-status" class="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white">
+          <option value="">Semua Status</option>
+          <option value="ACTIVE">ACTIVE</option>
+          <option value="PENDING_VERIFICATION">PENDING_VERIFICATION</option>
+          <option value="COMPLETED">COMPLETED</option>
+          <option value="OVERDUE">OVERDUE</option>
+          <option value="REJECTED_FRAUD">REJECTED_FRAUD</option>
+        </select>
+        <select id="admin-log-date-preset" class="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white font-semibold">
+          <option value="all">Semua Tanggal</option>
+          <option value="today">Hari Ini</option>
+          <option value="3d">3 Hari Lalu</option>
+          <option value="7d">7 Hari Lalu</option>
+          <option value="custom">Pilih Sendiri</option>
+        </select>
+        <div id="admin-log-custom-dates" class="hidden flex items-center gap-1.5">
+          <input id="admin-log-date-from" type="date" class="px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-white" />
+          <span class="text-xs text-slate-400">s/d</span>
+          <input id="admin-log-date-to" type="date" class="px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-white" />
+        </div>
+        <label class="flex items-center gap-1.5 text-xs text-slate-700 px-2">
+          <input id="admin-log-overdue" type="checkbox" class="accent-red-600" /> Terlambat saja
+        </label>
+      </div>
+      <div id="admin-log-table"></div>
+    </section>
+
+    <!-- TAB 3: TIKET & AKUN -->
+    <section id="admin-tab-tiket_akun" class="hidden space-y-4">
+      <!-- Filter Tanggal Tiket & Eskalasi -->
+      <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-slate-700">Filter Tanggal:</span>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-ticket-preset="all" class="admin-ticket-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-umy-600 text-white">Semua</button>
+          <button type="button" data-ticket-preset="today" class="admin-ticket-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-umy-50">Hari Ini</button>
+          <button type="button" data-ticket-preset="3d" class="admin-ticket-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-umy-50">3 Hari Lalu</button>
+          <button type="button" data-ticket-preset="7d" class="admin-ticket-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-umy-50">7 Hari Lalu</button>
+          <button type="button" data-ticket-preset="custom" class="admin-ticket-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-umy-50">Pilih Sendiri</button>
+        </div>
+        <div id="admin-ticket-custom-dates" class="hidden flex flex-wrap items-center gap-1.5 ml-auto">
+          <input id="admin-ticket-date-from" type="date" class="px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-white" />
+          <span class="text-xs text-slate-400">s/d</span>
+          <input id="admin-ticket-date-to" type="date" class="px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-white" />
+        </div>
+      </div>
+
+      <div class="grid gap-5 lg:grid-cols-2">
+        <div class="rounded-2xl border border-slate-200 p-4 space-y-3">
+          <h2 id="admin-tickets-title" class="text-sm font-bold text-slate-900">Tiket Kerusakan Mekanik</h2>
+          <div id="admin-tickets-list" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 id="admin-suspended-title" class="text-sm font-bold text-slate-900">⚠ Akun Ditangguhkan &amp; Eskalasi NIM</h2>
+            <button type="button" id="admin-open-staff-modal" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold">
+              + Tambah Staf
+            </button>
+          </div>
+          <div id="admin-suspended-list" class="space-y-2.5"></div>
+          <div id="admin-escalations-list" class="pt-2 border-t border-slate-100 space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PERANGKAT IoT -->
+    <section id="admin-tab-iot" class="hidden space-y-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">Monitoring Perangkat Smart-Lock IoT (ESP32, RFID PN532, Solenoid 12V)</h2>
+          <p class="text-xs text-slate-500">Filter Pos &amp; Filter Status tidak saling tumpang tindih. Scan QR tetap aktif pada Tahap 2.</p>
+        </div>
+        <span id="admin-iot-count" class="text-xs font-bold px-2.5 py-1 rounded-full bg-umy-50 text-umy-800 border border-umy-200">0 unit</span>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <select id="admin-iot-station" class="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white font-semibold">
+          <option value="ALL">Semua Pos</option>
+          <% ["P1","P2","P3","P4","P5","P6","P7","P8","P9"].forEach(p => { %>
+            <option value="<%= p %>">Pos <%= p %></option>
+          <% }) %>
+        </select>
+        <select id="admin-iot-status" class="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white font-semibold">
+          <option value="ALL">Semua Status</option>
+          <option value="LOCKED_12V">Terkunci 12V</option>
+          <option value="UNLOCKED_ACTIVE">Terbuka</option>
+          <option value="MECHANIC_LOCKED">Dikunci Mekanik</option>
+          <option value="NEEDS_CHECK">Perlu Cek</option>
+          <option value="INACTIVE">Sedang Tidak Aktif</option>
+        </select>
+      </div>
+      <div id="admin-iot-table"></div>
+    </section>
+  </div>
+</div>
+
+<!-- Modal Selesai Perbaikan Tiket -->
+<div id="admin-resolve-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
+    <h3 id="admin-resolve-title" class="text-sm font-bold text-slate-900">Selesaikan Tiket Mekanik</h3>
+    <p class="text-xs text-slate-600">Menutup tiket akan membuka kembali kunci unit menjadi <strong>AVAILABLE (Terkunci 12V)</strong>.</p>
+    <input type="hidden" id="admin-resolve-id" />
+    <div>
+      <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Perbaikan (resolution_note, min. 5 karakter)</label>
+      <textarea id="admin-resolve-note" rows="3" placeholder="Contoh: Kabel rem depan dikencangkan, uji pengereman normal."
+        class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 outline-none focus:border-umy-600"></textarea>
+    </div>
+    <div class="flex justify-end gap-2">
+      <button type="button" id="admin-resolve-cancel" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold">Batal</button>
+      <button type="button" id="admin-resolve-confirm" class="px-4 py-2 rounded-xl bg-umy-600 hover:bg-umy-700 text-white text-xs font-bold">Simpan &amp; Buka Kunci Unit</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Unsuspend + Berita Acara -->
+<div id="admin-unsuspend-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
+    <h3 id="admin-unsuspend-title" class="text-sm font-bold text-slate-900">Pulihkan Akun</h3>
+    <input type="hidden" id="admin-unsuspend-id" />
+    <div>
+      <label class="block text-xs font-semibold text-slate-700 mb-1">Berita Acara Klarifikasi Kemahasiswaan (min. 10 karakter)</label>
+      <textarea id="admin-unsuspend-note" rows="3" placeholder="Contoh: Mahasiswa telah hadir klarifikasi di Kemahasiswaan dan unit sepeda kembali utuh."
+        class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 outline-none focus:border-umy-600"></textarea>
+    </div>
+    <div class="flex justify-end gap-2">
+      <button type="button" id="admin-unsuspend-cancel" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold">Batal</button>
+      <button type="button" id="admin-unsuspend-confirm" class="px-4 py-2 rounded-xl bg-umy-600 hover:bg-umy-700 text-white text-xs font-bold">Pulihkan ke ACTIVE</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Tambah Staf -->
+<div id="admin-staff-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+  <form id="admin-staff-form" class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3.5 shadow-xl">
+    <div class="flex items-center justify-between">
+      <h3 class="text-sm font-bold text-slate-900">Tambah Akun Staf Kampus</h3>
+      <button type="button" id="admin-staff-close" class="text-slate-400 hover:text-slate-700 font-bold">&times;</button>
+    </div>
+    <input id="staff-name" required placeholder="Nama Lengkap" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200" />
+    <input id="staff-nip" required placeholder="NIP / ID Petugas (8–18 digit)" class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-slate-200" />
+    <input id="staff-email" required type="email" placeholder="email.staf@umy.ac.id" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200" />
+    <select id="staff-role" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
+      <option value="PETUGAS">PETUGAS (Satpam Pos)</option>
+      <option value="ADMIN_MEKANIK">ADMIN_MEKANIK (Admin &amp; Teknisi)</option>
+    </select>
+    <div class="relative">
+      <input id="staff-pass" required type="password" minlength="8" placeholder="Kata Sandi (min. 8 karakter)"
+        class="w-full pl-3 pr-10 py-2 text-xs rounded-xl border border-slate-200" />
+      <button type="button" data-toggle-password="staff-pass" aria-label="Lihat kata sandi" title="Lihat / sembunyikan kata sandi"
+        class="absolute right-2 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-xs text-slate-500 hover:text-umy-700">
+        👁
+      </button>
+    </div>
+    <div class="flex justify-end gap-2 pt-1">
+      <button type="button" id="admin-staff-cancel" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold">Batal</button>
+      <button type="submit" class="px-4 py-2 rounded-xl bg-umy-600 hover:bg-umy-700 text-white text-xs font-bold">Simpan Akun Staf</button>
+    </div>
+  </form>
+</div>

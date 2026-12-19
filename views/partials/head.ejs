@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title || "TapRide UMY" %></title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("tapride-theme");
+        if (saved === "dark" || (!saved && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.classList.add("dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            umy: {
+              50: "#eefbf3",
+              100: "#d6f5e3",
+              200: "#b0eacc",
+              300: "#7cd9ad",
+              400: "#47c189",
+              500: "#24a66d",
+              600: "#178556",
+              700: "#136a46",
+              800: "#125439",
+              900: "#104530",
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="/public/css/app.css" />
+</head>
+<body class="min-h-screen bg-[#f6faf7] text-slate-900 transition-colors duration-200">
+  <div id="toast-container" aria-live="polite" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
+  <button id="theme-toggle-btn" type="button" onclick="window.TapRide && TapRide.toggleTheme()"
+    title="Ganti Mode Gelap / Terang"
+    class="fixed bottom-4 right-4 z-40 inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-slate-200 bg-white/95 text-slate-800 text-xs font-semibold shadow-md backdrop-blur hover:scale-105 transition">
+    <span id="theme-toggle-icon">🌙</span>
+    <span id="theme-toggle-label">Mode Gelap</span>
+  </button>

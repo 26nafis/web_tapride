@@ -1,0 +1,11 @@
+<%- include("partials/head", { title }) %>
+
+<main class="min-h-screen bg-gradient-to-b from-umy-50/70 to-slate-100/70 sm:py-2">
+  <%- include("partials/mahasiswa-panel", { studentUser: user, stageMode, demoMode: false }) %>
+</main>
+
+<script src="/vendor/jsqr.js"></script>
+<script src="/public/js/app-common.js"></script>
+<script src="/public/js/mahasiswa.js"></script>
+</body>
+</html>

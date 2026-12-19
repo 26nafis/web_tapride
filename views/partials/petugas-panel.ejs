@@ -1,0 +1,181 @@
+<div id="petugas-root"
+  data-demo-mode="<%= demoMode ? 'true' : 'false' %>"
+  class="bg-white border border-slate-200/90 shadow-sm flex flex-col overflow-hidden <%= demoMode ? 'rounded-2xl h-[700px]' : 'max-w-5xl mx-auto my-4 rounded-2xl min-h-[760px]' %>">
+
+  <!-- Top Bar -->
+  <header class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-white shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-umy-600 text-white flex items-center justify-center text-base">🛡</div>
+      <div>
+        <h1 class="text-sm font-bold text-slate-900">Konsol Petugas Pos</h1>
+        <p class="text-[11px] text-slate-500"><%= user.full_name %> • Sinkron real-time dengan server kampus</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <select id="petugas-station-select" class="px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50 text-slate-800">
+        <option value="P1">P1 — Gedung F (Teknik)</option>
+        <option value="P2">P2 — Perpustakaan &amp; Admisi</option>
+        <option value="P3">P3 — Gedung E / Unires</option>
+        <option value="P4">P4 — Sportorium UMY</option>
+        <option value="P5">P5 — Masjid KH Ahmad Dahlan</option>
+        <option value="P6">P6 — Kantin Boga</option>
+        <option value="P7">P7 — Fakultas Kedokteran</option>
+        <option value="P8">P8 — Gedung AR Fachruddin A</option>
+        <option value="P9">P9 — Gerbang Selatan</option>
+      </select>
+
+      <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>Online
+      </span>
+
+      <% if (!demoMode) { %>
+        <button type="button" onclick="TapRide.logout()" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 hover:text-red-600 hover:bg-red-50">
+          Keluar
+        </button>
+      <% } %>
+    </div>
+  </header>
+
+  <!-- 4 Tab Navigasi -->
+  <div class="px-5 pt-2.5 border-b border-slate-100 flex gap-1.5 overflow-x-auto shrink-0">
+    <button type="button" data-petugas-tab="qr" class="petugas-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-semibold border-b-2 border-umy-600 text-umy-800 bg-umy-50/70 whitespace-nowrap">
+      QR Pos
+    </button>
+    <button type="button" data-petugas-tab="verifikasi" class="petugas-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-semibold border-b-2 border-transparent text-slate-500 whitespace-nowrap flex items-center gap-1.5">
+      Verifikasi <span id="petugas-badge-verif" class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">0</span>
+    </button>
+    <button type="button" data-petugas-tab="aktif" class="petugas-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-semibold border-b-2 border-transparent text-slate-500 whitespace-nowrap flex items-center gap-1.5">
+      Peminjaman Aktif <span id="petugas-badge-aktif" class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">0</span>
+    </button>
+    <button type="button" data-petugas-tab="riwayat" class="petugas-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-semibold border-b-2 border-transparent text-slate-500 whitespace-nowrap flex items-center gap-1.5">
+      Riwayat <span id="petugas-badge-riwayat" class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">0</span>
+    </button>
+  </div>
+
+  <!-- Konten Tab -->
+  <div class="flex-1 overflow-y-auto p-5 space-y-4">
+    <!-- TAB 1: QR POS -->
+    <section id="petugas-tab-qr" class="grid gap-4 lg:grid-cols-2">
+      <div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-5 flex flex-col items-center text-center space-y-3">
+        <div class="text-xs font-bold text-umy-800">QR Dinamis Pos Terpadu (Pinjam &amp; Kembali)</div>
+        <div class="p-3 bg-white rounded-2xl border border-slate-200 shadow-sm">
+          <img id="petugas-qr-img" src="" alt="QR Dinamis Pos" class="w-44 h-44" />
+        </div>
+        <div id="petugas-qr-code" class="px-4 py-1.5 rounded-xl bg-slate-900 text-white font-mono text-xl font-extrabold tracking-widest">
+          P1-....
+        </div>
+        <div class="w-full max-w-xs space-y-1">
+          <div class="h-2 rounded-full bg-slate-200 overflow-hidden">
+            <div id="petugas-qr-bar" class="h-full bg-umy-600 transition-all duration-1000" style="width:100%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-600">
+            <span id="petugas-qr-countdown">Berganti dalam 05:00</span>
+            <span class="font-semibold text-umy-700">Berlaku 5 menit • Single-Use</span>
+          </div>
+        </div>
+        <button type="button" id="petugas-qr-rotate-btn"
+          class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">
+          ↻ Rotasi QR Sekarang
+        </button>
+      </div>
+
+      <!-- Notifikasi Instan Scan -->
+      <div class="rounded-2xl border border-slate-200 p-4 space-y-3 bg-white">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Notifikasi Instan Scan Pos</h2>
+          <span class="text-[10px] text-slate-400">Real-Time SSE</span>
+        </div>
+        <div id="petugas-scan-alerts" class="space-y-2.5">
+          <div class="py-12 text-center text-xs text-slate-400">
+            Menunggu mahasiswa memindai QR Pos... Identitas peminjam, unit sepeda, dan Soft-Flag GPS muncul instan di sini.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: VERIFIKASI FOTO -->
+    <section id="petugas-tab-verifikasi" class="hidden space-y-3">
+      <div>
+        <h2 class="text-sm font-bold text-slate-900">Antrean Verifikasi Fisik Pengembalian Tanpa Petugas</h2>
+        <p class="text-xs text-slate-500">Cek fisik sepeda di rak pos dalam SLA 15–30 menit. Penolakan otomatis Auto-Suspend akun &amp; eskalasi Kemahasiswaan.</p>
+      </div>
+      <div id="petugas-verif-list" class="grid gap-3 md:grid-cols-2"></div>
+    </section>
+
+    <!-- TAB 3: PEMINJAMAN AKTIF -->
+    <section id="petugas-tab-aktif" class="hidden space-y-3">
+      <h2 id="petugas-aktif-title" class="text-sm font-bold text-slate-900">Sepeda Sedang Keluar</h2>
+      <div id="petugas-aktif-table"></div>
+    </section>
+
+    <!-- TAB 4: RIWAYAT -->
+    <section id="petugas-tab-riwayat" class="hidden space-y-3">
+      <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-slate-700">Filter Tanggal:</span>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-petugas-preset="all" class="petugas-date-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-umy-600 text-white">Semua</button>
+          <button type="button" data-petugas-preset="today" class="petugas-date-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-umy-50">Hari Ini</button>
+          <button type="button" data-petugas-preset="3d" class="petugas-date-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-umy-50">3 Hari Lalu</button>
+          <button type="button" data-petugas-preset="7d" class="petugas-date-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-umy-50">7 Hari Lalu</button>
+          <button type="button" data-petugas-preset="custom" class="petugas-date-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-umy-50">Pilih Tanggal</button>
+        </div>
+        <div id="petugas-custom-dates" class="hidden flex flex-wrap items-center gap-1.5 ml-auto">
+          <input id="petugas-date-from" type="date" class="px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-white" />
+          <span class="text-xs text-slate-400">s/d</span>
+          <input id="petugas-date-to" type="date" class="px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-white" />
+        </div>
+      </div>
+      <div id="petugas-audit-banner" class="rounded-xl bg-umy-50 border border-umy-200 p-3 text-xs font-semibold text-umy-900"></div>
+      <div id="petugas-riwayat-table"></div>
+    </section>
+  </div>
+</div>
+
+<!-- Modal Tolak Verifikasi -> Auto-Suspend -->
+<div id="petugas-reject-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
+    <h3 class="text-sm font-bold text-red-700">Tolak Verifikasi Fisik &amp; Auto-Suspend Akun</h3>
+    <p id="petugas-reject-sub" class="text-xs text-slate-600"></p>
+    <input type="hidden" id="petugas-reject-loan-id" />
+    <div>
+      <label class="block text-xs font-semibold text-slate-700 mb-1">Alasan Penolakan (wajib min. 10 karakter)</label>
+      <textarea id="petugas-reject-reason" rows="3" placeholder="Contoh: Unit sepeda tidak ditemukan di rak Pos P2 saat pengecekan fisik satpam."
+        class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 outline-none focus:border-red-500"></textarea>
+    </div>
+    <div class="flex justify-end gap-2">
+      <button type="button" id="petugas-reject-cancel" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold">Batal</button>
+      <button type="button" id="petugas-reject-confirm" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Tolak &amp; Auto-Suspend</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Konfirmasi Pengembalian Manual Lewat Petugas -->
+<div id="petugas-manual-return-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
+    <h3 class="text-sm font-bold text-umy-800">Konfirmasi Pengembalian Lewat Petugas</h3>
+    <p id="petugas-manual-return-sub" class="text-xs text-slate-600"></p>
+    <input type="hidden" id="petugas-manual-return-id" />
+    <div>
+      <label class="block text-xs font-semibold text-slate-700 mb-1">Pos Penerimaan Sepeda</label>
+      <select id="petugas-manual-return-station" class="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white">
+        <option value="P1">P1 — Gedung F (Teknik)</option>
+        <option value="P2">P2 — Perpustakaan &amp; Admisi</option>
+        <option value="P3">P3 — Gedung E / Unires</option>
+        <option value="P4">P4 — Sportorium UMY</option>
+        <option value="P5">P5 — Masjid KH Ahmad Dahlan</option>
+        <option value="P6">P6 — Kantin Boga</option>
+        <option value="P7">P7 — Fakultas Kedokteran</option>
+        <option value="P8">P8 — Gedung AR Fachruddin A</option>
+        <option value="P9">P9 — Gerbang Selatan</option>
+      </select>
+    </div>
+    <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5 text-[11px] text-emerald-900">
+      Transaksi akan dicatat <strong>Selesai (Dikembalikan lewat Petugas)</strong> dan unit sepeda langsung kembali <strong>Ready / Siap Dipakai</strong> di pos terpilih.
+    </div>
+    <div class="flex justify-end gap-2">
+      <button type="button" id="petugas-manual-return-cancel" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold">Batal</button>
+      <button type="button" id="petugas-manual-return-confirm" class="px-4 py-2 rounded-xl bg-umy-600 hover:bg-umy-700 text-white text-xs font-bold">✓ Konfirmasi Dikembalikan</button>
+    </div>
+  </div>
+</div>

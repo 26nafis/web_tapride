@@ -1,0 +1,101 @@
+<%- include("partials/head", { title }) %>
+
+<div class="min-h-screen bg-[#f2f7f4] pb-10">
+  <!-- Top Bar Demo Sinkron -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-umy-600 text-white flex items-center justify-center text-base">🚲</div>
+        <div>
+          <div class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            TapRide UMY — Mode Demo Sinkron 3 Peran
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">SQL Real-Time</span>
+          </div>
+          <p class="text-[11px] text-slate-500">Aplikasi Mahasiswa + Konsol Petugas Pos + Panel Admin terhubung ke database SQL yang sama</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Switch Akun Mahasiswa -->
+        <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1.5 rounded-xl text-xs">
+          <span class="text-slate-500 font-medium">Akun Mahasiswa:</span>
+          <select id="demo-student-select" class="bg-transparent font-bold text-slate-800 outline-none">
+            <% students.forEach((s) => { %>
+              <option value="<%= s.id %>"
+                data-user='<%- JSON.stringify(s) %>'>
+                <%= s.full_name %> (<%= s.nim_or_nip %>)<%= s.account_status === "SUSPENDED" ? " [SUSPENDED]" : "" %>
+              </option>
+            <% }) %>
+          </select>
+        </div>
+
+        <!-- Sakelar Tahap 1 vs Tahap 2 -->
+        <div class="flex items-center rounded-xl border border-umy-200 bg-umy-50 p-0.5 text-xs font-semibold">
+          <button type="button" id="demo-btn-tahap1" class="px-3 py-1.5 rounded-lg transition <%= stageMode === 'TAHAP_1' ? 'bg-umy-600 text-white shadow-sm' : 'text-umy-900' %>">
+            Tahap 1: 2 Pos
+          </button>
+          <button type="button" id="demo-btn-tahap2" class="px-3 py-1.5 rounded-lg transition <%= stageMode === 'TAHAP_2' ? 'bg-umy-600 text-white shadow-sm' : 'text-umy-900' %>">
+            Tahap 2: IoT + QR
+          </button>
+        </div>
+
+        <a href="/admin" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50">
+          &larr; Panel Admin
+        </a>
+        <button type="button" onclick="TapRide.logout()" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-500 hover:text-red-600">
+          Keluar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Split-View: Mahasiswa + Petugas -->
+  <main class="max-w-[1600px] mx-auto px-4 pt-5 space-y-6">
+    <div class="grid gap-5 lg:grid-cols-12 items-start">
+      <div class="lg:col-span-4">
+        <%- include("partials/mahasiswa-panel", { studentUser: students[0], stageMode, demoMode: true }) %>
+      </div>
+      <div class="lg:col-span-8">
+        <%- include("partials/petugas-panel", { user, demoMode: true }) %>
+      </div>
+    </div>
+
+    <div>
+      <%- include("partials/admin-panel", { user, stageMode, demoMode: true }) %>
+    </div>
+  </main>
+</div>
+
+<script src="/vendor/jsqr.js"></script>
+<script src="/public/js/app-common.js"></script>
+<script src="/public/js/mahasiswa.js"></script>
+<script src="/public/js/petugas.js"></script>
+<script src="/public/js/admin.js"></script>
+<script>
+  document.getElementById("demo-student-select").addEventListener("change", (e) => {
+    const opt = e.target.selectedOptions[0];
+    if (!opt) return;
+    const u = JSON.parse(opt.dataset.user);
+    if (window.TapRideMahasiswaBridge) window.TapRideMahasiswaBridge.setDemoUser(u);
+  });
+
+  async function setDemoStage(mode) {
+    const res = await TapRide.apiFetch("/api/system/mode", {
+      method: "PATCH",
+      body: JSON.stringify({ stage_mode: mode }),
+    });
+    if (!res.ok) return TapRide.showToast("error", res.error || "Gagal mengubah tahap.");
+    const b1 = document.getElementById("demo-btn-tahap1");
+    const b2 = document.getElementById("demo-btn-tahap2");
+    b1.className = `px-3 py-1.5 rounded-lg transition ${mode === "TAHAP_1" ? "bg-umy-600 text-white shadow-sm" : "text-umy-900"}`;
+    b2.className = `px-3 py-1.5 rounded-lg transition ${mode === "TAHAP_2" ? "bg-umy-600 text-white shadow-sm" : "text-umy-900"}`;
+    document.getElementById("admin-stage-select").value = mode;
+    if (window.TapRideMahasiswaBridge) window.TapRideMahasiswaBridge.setStageMode(mode);
+    TapRide.showToast("success", mode === "TAHAP_1" ? "Simulasi Tahap 1 aktif (2 Pos Software-Only)." : "Simulasi Tahap 2 aktif (Smart-Lock IoT + QR).");
+  }
+
+  document.getElementById("demo-btn-tahap1").addEventListener("click", () => setDemoStage("TAHAP_1"));
+  document.getElementById("demo-btn-tahap2").addEventListener("click", () => setDemoStage("TAHAP_2"));
+</script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<%- include("partials/head", { title }) %>
+
+<main class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-umy-50 via-white to-emerald-50">
+  <div class="w-full max-w-md space-y-5">
+    <!-- Branding -->
+    <div class="text-center space-y-2">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-umy-600 text-white shadow-md text-2xl font-bold">
+        🚲
+      </div>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">TapRide UMY</h1>
+      <p class="text-sm text-slate-600">
+        Sistem Peminjaman Sepeda Kampus • Universitas Muhammadiyah Yogyakarta
+      </p>
+    </div>
+
+    <!-- Login Card -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+      <div>
+        <h2 class="text-lg font-semibold text-slate-900">Satu Pintu Login Terpadu</h2>
+        <p class="text-xs text-slate-500 mt-0.5">
+          Masuk dengan email kampus UMY. Sistem otomatis mengarahkan sesuai peran (RBAC).
+        </p>
+      </div>
+
+      <form id="login-form" class="space-y-4" novalidate>
+        <div>
+          <label for="login-email" class="block text-xs font-semibold text-slate-700 mb-1.5">Email Kampus UMY</label>
+          <input id="login-email" type="email" autocomplete="email" placeholder="nama@mail.umy.ac.id"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 outline-none focus:border-umy-600 focus:ring-2 focus:ring-umy-100" />
+          <p id="err-email" class="text-xs text-red-600 mt-1 hidden"></p>
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1.5">Kata Sandi</label>
+          <div class="relative">
+            <input id="login-password" type="password" autocomplete="current-password" placeholder="••••••••"
+              class="w-full pl-3.5 pr-11 py-2.5 text-sm rounded-xl border border-slate-200 outline-none focus:border-umy-600 focus:ring-2 focus:ring-umy-100" />
+            <button type="button" data-toggle-password="login-password" aria-label="Lihat kata sandi" title="Lihat / sembunyikan kata sandi"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-1 text-xs font-semibold text-slate-500 hover:text-umy-700">
+              👁
+            </button>
+          </div>
+          <p id="err-password" class="text-xs text-red-600 mt-1 hidden"></p>
+        </div>
+
+        <button id="login-submit" type="submit"
+          class="w-full py-2.5 px-4 rounded-xl bg-umy-600 hover:bg-umy-700 disabled:opacity-60 text-white font-semibold text-sm transition shadow-sm">
+          Masuk ke TapRide UMY &rarr;
+        </button>
+      </form>
+
+      <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+        <span class="text-slate-500">Mahasiswa baru belum punya akun?</span>
+        <a href="/register" class="font-semibold text-umy-700 hover:underline">Daftar Akun Mahasiswa</a>
+      </div>
+    </div>
+
+    <!-- 1-Click Demo Fill -->
+    <div class="bg-white/90 rounded-2xl border border-umy-200 p-4 space-y-2.5">
+      <div class="text-xs font-semibold text-umy-800">
+        ✓ Akun Uji Coba (1-Click Fill — Autentikasi SQL Asli)
+      </div>
+      <div class="grid gap-2">
+        <button type="button" data-email="bagas.pratama@mail.umy.ac.id" data-label="Mahasiswa (Bagas)"
+          class="demo-fill w-full text-left flex items-center justify-between p-2.5 rounded-xl border border-slate-200 hover:border-umy-400 hover:bg-umy-50/60 transition">
+          <div>
+            <div class="text-xs font-semibold text-slate-800">Mahasiswa (Siap Pinjam)</div>
+            <div class="text-[11px] text-slate-500">Bagas Pratama • 20240140013</div>
+          </div>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">MAHASISWA</span>
+        </button>
+
+        <button type="button" data-email="agus.satpam@umy.ac.id" data-label="Satpam Pos P1"
+          class="demo-fill w-full text-left flex items-center justify-between p-2.5 rounded-xl border border-slate-200 hover:border-umy-400 hover:bg-umy-50/60 transition">
+          <div>
+            <div class="text-xs font-semibold text-slate-800">Satpam Pos P1 Gedung F</div>
+            <div class="text-[11px] text-slate-500">Bpk. Agus Santoso • Konsol Pos</div>
+          </div>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">PETUGAS</span>
+        </button>
+
+        <button type="button" data-email="admin.tapride@umy.ac.id" data-label="Admin & Mekanik"
+          class="demo-fill w-full text-left flex items-center justify-between p-2.5 rounded-xl border border-slate-200 hover:border-umy-400 hover:bg-umy-50/60 transition">
+          <div>
+            <div class="text-xs font-semibold text-slate-800">Admin &amp; Mekanik (+ Demo Sinkron)</div>
+            <div class="text-[11px] text-slate-500">Nafis Spalanzani Indiarto • Panel Admin</div>
+          </div>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">ADMIN</span>
+        </button>
+      </div>
+      <p class="text-[11px] text-slate-500 leading-relaxed">
+        Kepatuhan UU PDP No. 27/2022: Sistem hanya menyimpan Nama, NIM/NIP, dan email kampus UMY (tanpa NIK KTP atau alamat rumah).
+      </p>
+    </div>
+  </div>
+</main>
+
+<script src="/public/js/app-common.js"></script>
+<script>
+  const STAFF_EMAIL_REGEX = /^[a-z0-9._%+-]+@(mail\.)?umy\.ac\.id$/i;
+  const emailEl = document.getElementById("login-email");
+  const passEl = document.getElementById("login-password");
+  const errEmail = document.getElementById("err-email");
+  const errPass = document.getElementById("err-password");
+  const submitBtn = document.getElementById("login-submit");
+
+  function setFieldError(el, errEl, msg) {
+    if (msg) {
+      el.classList.add("border-red-400", "bg-red-50/40");
+      errEl.textContent = msg;
+      errEl.classList.remove("hidden");
+    } else {
+      el.classList.remove("border-red-400", "bg-red-50/40");
+      errEl.textContent = "";
+      errEl.classList.add("hidden");
+    }
+  }
+
+  document.querySelectorAll(".demo-fill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      emailEl.value = btn.dataset.email;
+      passEl.value = "TapRideUMY2026!";
+      setFieldError(emailEl, errEmail, "");
+      setFieldError(passEl, errPass, "");
+      TapRide.showToast("info", `Kredensial ${btn.dataset.label} diisi. Klik Masuk untuk autentikasi SQL.`);
+    });
+  });
+
+  document.getElementById("login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = emailEl.value.trim().toLowerCase();
+    const password = passEl.value;
+    let valid = true;
+
+    if (!STAFF_EMAIL_REGEX.test(email)) {
+      setFieldError(emailEl, errEmail, "Wajib menggunakan email resmi UMY (@mail.umy.ac.id atau @umy.ac.id).");
+      valid = false;
+    } else setFieldError(emailEl, errEmail, "");
+
+    if (password.length < 6) {
+      setFieldError(passEl, errPass, "Kata sandi minimal 6 karakter.");
+      valid = false;
+    } else setFieldError(passEl, errPass, "");
+
+    if (!valid) return;
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Memverifikasi di Database SQL...";
+    const res = await TapRide.apiFetch("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    });
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = "Masuk ke TapRide UMY &rarr;";
+
+    if (!res.ok) {
+      if (res.fieldErrors?.email) setFieldError(emailEl, errEmail, res.fieldErrors.email);
+      if (res.fieldErrors?.password) setFieldError(passEl, errPass, res.fieldErrors.password);
+      TapRide.showToast("error", res.error || "Login gagal.");
+      return;
+    }
+
+    TapRide.showToast("success", `Selamat datang, ${res.data.user.full_name}!`);
+    window.location.href = res.data.redirectTo;
+  });
+</script>
+</body>
+</html>

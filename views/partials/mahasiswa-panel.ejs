@@ -1,0 +1,304 @@
+<div id="mhs-root"
+  data-demo-mode="<%= demoMode ? 'true' : 'false' %>"
+  data-user-id="<%= studentUser.id %>"
+  data-user-name="<%= studentUser.full_name %>"
+  data-user-nim="<%= studentUser.nim_or_nip %>"
+  data-user-rfid="<%= studentUser.rfid_uid || '' %>"
+  data-user-status="<%= studentUser.account_status %>"
+  data-user-suspended-reason="<%= studentUser.suspended_reason || '' %>"
+  data-stage-mode="<%= stageMode %>"
+  class="flex flex-col bg-white border border-slate-200/90 shadow-sm overflow-hidden <%= demoMode ? 'rounded-2xl h-[700px]' : 'max-w-md mx-auto min-h-screen sm:min-h-[760px] sm:my-4 sm:rounded-3xl' %>">
+
+  <!-- Header Ringkas -->
+  <header class="px-4 py-3 bg-white border-b border-slate-100 flex items-center justify-between gap-2 shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-8 h-8 rounded-xl bg-umy-600 text-white flex items-center justify-center shrink-0 text-sm">🚲</div>
+      <div class="min-w-0">
+        <div class="text-sm font-bold text-slate-900 leading-tight">TapRide UMY</div>
+        <div id="mhs-header-user" class="text-[11px] text-slate-500 truncate">
+          <%= studentUser.full_name %> • <%= studentUser.nim_or_nip %>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <span id="mhs-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full <%= studentUser.account_status === 'SUSPENDED' ? 'bg-red-100 text-red-700' : 'bg-umy-100 text-umy-800' %>">
+        <%= studentUser.account_status === 'SUSPENDED' ? 'SUSPENDED' : 'Aktif' %>
+      </span>
+      <% if (!demoMode) { %>
+        <button type="button" onclick="TapRide.logout()" title="Keluar"
+          class="px-2 py-1 rounded-lg text-xs font-semibold text-slate-500 hover:text-red-600 hover:bg-red-50">
+          Keluar
+        </button>
+      <% } %>
+    </div>
+  </header>
+
+  <!-- Banner Suspended -->
+  <div id="mhs-suspended-banner" class="mx-3 mt-3 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 <%= studentUser.account_status === 'SUSPENDED' ? '' : 'hidden' %>">
+    <div class="font-bold">⚠ Akun Ditangguhkan (Auto-Suspend)</div>
+    <p id="mhs-suspended-text" class="mt-0.5 text-[11px]">
+      <%= studentUser.suspended_reason || 'Pelanggaran verifikasi pengembalian.' %> Selesaikan di Bagian Kemahasiswaan/Admisi UMY.
+    </p>
+  </div>
+
+  <!-- Banner Jam Operasional -->
+  <div id="mhs-hours-banner" class="hidden mx-3 mt-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800">
+    ⏱ Di luar jam operasional utama (06.00–18.00 WIB). Audit keterlambatan aktif.
+  </div>
+
+  <!-- Konten Utama -->
+  <div class="flex-1 elastic-scroll p-4 space-y-4">
+    <!-- TAB 1: CEK SEPEDA -->
+    <section id="mhs-tab-cek" class="hidden space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Cek Sepeda Siap Pinjam</h2>
+          <p id="mhs-cek-subtitle" class="text-xs text-slate-500">Stok real-time 9 pos kampus UMY</p>
+        </div>
+        <button type="button" id="mhs-refresh-btn" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs text-slate-600 hover:bg-slate-50">↻</button>
+      </div>
+      <div id="mhs-stations-list" class="space-y-2.5">
+        <div class="text-center py-8 text-xs text-slate-400">Memuat ketersediaan...</div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SCAN QR / PINJAMAN AKTIF -->
+    <section id="mhs-tab-scan" class="space-y-4">
+      <!-- Kartu Pinjaman Aktif / Pending -->
+      <div id="mhs-active-loan-card" class="hidden"></div>
+
+      <!-- Panel Pilih Gedung & Unit Siap Pakai (Muncul langsung setelah QR terbaca, tanpa kode baru) -->
+      <div id="mhs-borrow-panel" class="hidden rounded-2xl border border-umy-200 bg-umy-50/40 p-4 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <div id="mhs-detected-code" class="text-xs font-bold text-umy-700">QR TERVERIFIKASI</div>
+            <div id="mhs-detected-name" class="text-sm font-bold text-slate-900"></div>
+          </div>
+          <button type="button" id="mhs-cancel-borrow" class="text-xs text-slate-500 hover:text-slate-800">Batal</button>
+        </div>
+
+        <div>
+          <label for="mhs-borrow-station-select" class="block text-xs font-semibold text-slate-700 mb-1.5">
+            Pilih Gedung / Pos Peminjaman
+          </label>
+          <select id="mhs-borrow-station-select"
+            class="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-umy-200 bg-white text-slate-800 outline-none focus:border-umy-600">
+          </select>
+        </div>
+
+        <div>
+          <div id="mhs-bikes-label" class="text-xs font-semibold text-slate-700 mb-2">Pilih Plat Nomor Sepeda Siap Pakai</div>
+          <div id="mhs-bikes-grid" class="grid grid-cols-3 gap-2 max-h-44 overflow-y-auto pr-1"></div>
+        </div>
+        <label class="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer">
+          <input id="mhs-brake-checkbox" type="checkbox" class="mt-0.5 w-4 h-4 accent-umy-600 rounded" />
+          <span class="text-xs text-slate-700 leading-snug">
+            Saya telah memeriksa <strong>rem depan &amp; belakang berfungsi baik</strong>. Peminjaman bebas durasi di hari yang sama dengan <strong>batas maksimal pengembalian pukul 18.00 WIB</strong>.
+          </span>
+        </label>
+        <button id="mhs-confirm-borrow-btn" type="button" disabled
+          class="w-full py-2.5 rounded-xl bg-umy-600 hover:bg-umy-700 disabled:opacity-50 text-white text-sm font-bold transition shadow-sm">
+          Konfirmasi &amp; Pinjam Sepeda
+        </button>
+      </div>
+
+      <!-- Kamera-First QR Scanner + Fallback Manual Token -->
+      <div id="mhs-scanner-panel" class="space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 id="mhs-scanner-title" class="text-sm font-bold text-slate-900">Kamera Scan QR Pos</h2>
+            <p id="mhs-scanner-sub" class="text-[11px] text-slate-500">Setelah QR terbaca, langsung pilih gedung peminjaman dan unit sepeda siap pakai.</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="mhs-switch-cam-btn" class="hidden text-[11px] px-2 py-1 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">Ganti Kamera</button>
+            <button type="button" id="mhs-stop-cam-btn" class="hidden text-xs px-2.5 py-1 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">Tutup</button>
+          </div>
+        </div>
+
+        <div id="mhs-viewfinder" class="relative rounded-2xl bg-slate-900 overflow-hidden aspect-[4/3] flex flex-col items-center justify-center text-white border-2 border-transparent transition-colors">
+          <video id="mhs-qr-video" playsinline autoplay muted class="hidden w-full h-full object-cover"></video>
+          <canvas id="mhs-qr-canvas" class="hidden"></canvas>
+
+          <!-- Overlay Reticle & Laser Scanner saat kamera aktif -->
+          <div id="mhs-scan-overlay" class="hidden pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+            <div class="relative w-44 h-44 rounded-2xl border-2 border-umy-400/90 shadow-[0_0_0_9999px_rgba(15,23,42,0.45)] overflow-hidden">
+              <div class="qr-scan-line w-full h-0.5 bg-emerald-400 shadow-[0_0_10px_#34d399]"></div>
+            </div>
+            <div id="mhs-scan-live-badge" class="mt-3 px-2.5 py-1 rounded-full bg-slate-900/80 text-[10px] font-semibold text-emerald-300 border border-emerald-500/40">
+              ● Memindai QR Dinamis Pos...
+            </div>
+          </div>
+
+          <div id="mhs-cam-placeholder" class="p-5 text-center space-y-2.5">
+            <div class="w-16 h-16 mx-auto rounded-2xl border-2 border-dashed border-umy-400/80 flex items-center justify-center text-2xl">📷</div>
+            <p class="text-xs text-slate-300">Arahkan kamera ke kode QR Dinamis pada layar Konsol Petugas Pos</p>
+            <button type="button" id="mhs-start-cam-btn"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-umy-600 hover:bg-umy-500 text-xs font-semibold transition">
+              Aktifkan Kamera QR
+            </button>
+          </div>
+          <div id="mhs-cam-error" class="hidden absolute bottom-2 left-2 right-2 bg-red-900/90 text-red-100 text-[11px] px-3 py-1.5 rounded-lg"></div>
+        </div>
+
+        <!-- Tombol Cepat Simulasi Scan (khusus Mode Demo Sinkron) -->
+        <% if (demoMode) { %>
+          <button type="button" id="mhs-demo-scan-btn"
+            class="w-full py-2.5 px-3 rounded-xl bg-umy-600 hover:bg-umy-700 text-white text-xs font-bold shadow-sm transition">
+            Pindai QR Pos Aktif (...)
+          </button>
+        <% } %>
+
+        <!-- Input Manual Token QR -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2">
+          <div class="text-xs font-semibold text-slate-700">Kamera tidak bisa dipakai? Isi token QR</div>
+          <div class="flex gap-2">
+            <input id="mhs-token-input" type="text" placeholder="P1-84K9" maxlength="7"
+              class="flex-1 px-3 py-2 text-sm font-mono font-bold tracking-wider uppercase rounded-xl border border-slate-200 bg-white outline-none focus:border-umy-600" />
+            <button type="button" id="mhs-token-submit"
+              class="px-4 py-2 rounded-xl bg-umy-700 hover:bg-umy-800 text-white text-xs font-bold transition">Pakai</button>
+          </div>
+          <p id="mhs-token-err" class="text-[11px] text-red-600 hidden"></p>
+          <p class="text-[10px] text-slate-500">Ketik huruf &amp; angka saja — huruf kapital &amp; tanda hubung (-) terisi otomatis.</p>
+        </div>
+
+        <!-- Tahap 2: Opsi Tap KTM RFID (Scan QR tetap aktif di atas) -->
+        <div id="mhs-tahap2-box" class="hidden rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-900">💳 Tahap 2: Tap KTM RFID Smart-Lock</span>
+            <span id="mhs-rfid-badge" class="text-[10px] font-mono bg-white px-2 py-0.5 rounded border border-emerald-200 text-emerald-800">
+              <%= studentUser.rfid_uid || 'Belum terdaftar' %>
+            </span>
+          </div>
+          <p class="text-[11px] text-emerald-800">Scan QR di atas tetap aktif. Anda juga bisa langsung Tap KTM di dock IoT:</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-tap-station="P1" class="mhs-tap-ktm-btn py-2 px-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">Tap KTM di Pos P1</button>
+            <button type="button" data-tap-station="P2" class="mhs-tap-ktm-btn py-2 px-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">Tap KTM di Pos P2</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RIWAYAT TRX -->
+    <section id="mhs-tab-riwayat" class="hidden space-y-3">
+      <div>
+        <h2 class="text-base font-bold text-slate-900">Riwayat Transaksi</h2>
+        <p class="text-xs text-slate-500">Ketuk transaksi TRX untuk detail atau laporkan kendala rem/unit ke mekanik.</p>
+      </div>
+      <div id="mhs-history-list" class="space-y-2.5"></div>
+    </section>
+  </div>
+
+  <!-- 3 Navigasi Bawah -->
+  <nav class="grid grid-cols-3 border-t border-slate-200 bg-white px-2 py-2 shrink-0">
+    <button type="button" data-mhs-nav="cek" class="mhs-nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-[11px] font-semibold text-slate-500">
+      <span>🚲</span><span>Cek Sepeda</span>
+    </button>
+    <button type="button" data-mhs-nav="scan" id="mhs-nav-center" class="mhs-nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-[11px] font-bold bg-umy-600 text-white shadow-sm">
+      <span>📷</span><span id="mhs-nav-center-label">Scan QR</span>
+    </button>
+    <button type="button" data-mhs-nav="riwayat" class="mhs-nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-[11px] font-semibold text-slate-500">
+      <span>📋</span><span>Riwayat</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Modal Live Camera-Only Return Photo (DILARANG <input type="file">) -->
+<div id="mhs-photo-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
+    <div class="flex items-center justify-between">
+      <div>
+        <h3 class="text-sm font-bold text-slate-900">Pengembalian Tanpa Petugas (Live Camera-Only)</h3>
+        <p class="text-[11px] text-slate-500">Unggah galeri diblokir. Foto diberi Auto-Watermark server &amp; diverifikasi satpam 15–30 menit.</p>
+      </div>
+      <button type="button" id="mhs-photo-close" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Pos Parkir Pengembalian</label>
+      <select id="mhs-photo-station" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white"></select>
+    </div>
+
+    <div class="rounded-xl overflow-hidden bg-slate-900 aspect-[4/3] flex items-center justify-center relative">
+      <video id="mhs-photo-video" playsinline muted class="hidden w-full h-full object-cover"></video>
+      <img id="mhs-photo-preview" alt="Tangkapan kamera langsung" class="hidden w-full h-full object-cover" />
+      <div id="mhs-photo-fallback" class="p-4 text-center text-xs text-slate-300 space-y-2">
+        <p id="mhs-photo-status">Mengaktifkan kamera langsung...</p>
+        <% if (demoMode) { %>
+          <button type="button" id="mhs-photo-demo-frame"
+            class="px-3 py-1.5 rounded-lg bg-umy-600 text-white text-xs font-semibold">
+            Ambil Frame Simulasi Live Camera (Demo)
+          </button>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="flex gap-2">
+      <button type="button" id="mhs-photo-capture" disabled
+        class="flex-1 py-2.5 rounded-xl bg-umy-600 hover:bg-umy-700 disabled:opacity-40 text-white text-xs font-bold">
+        Jepret Foto Langsung
+      </button>
+      <button type="button" id="mhs-photo-retake" class="hidden px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold">Ulangi</button>
+      <button type="button" id="mhs-photo-send" class="hidden flex-1 py-2.5 rounded-xl bg-umy-600 hover:bg-umy-700 text-white text-xs font-bold">
+        Kirim Bukti Pengembalian
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Lapor Kendala Rem / Unit -->
+<div id="mhs-report-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+  <form id="mhs-report-form" class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
+    <div class="flex items-center justify-between">
+      <div>
+        <h3 class="text-sm font-bold text-slate-900">Laporkan Kendala Rem / Unit</h3>
+        <p id="mhs-report-sub" class="text-[11px] text-slate-500"></p>
+      </div>
+      <button type="button" id="mhs-report-close" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+    </div>
+    <input type="hidden" id="mhs-report-loan-id" />
+    <div>
+      <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori Kendala</label>
+      <select id="mhs-report-issue" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
+        <option value="REM_BLONG">Rem Blong (Prioritas Kritis)</option>
+        <option value="REM_KURANG_PAKEM" selected>Rem Kurang Pakem / Longgar</option>
+        <option value="BAN_KEMPES">Ban Kempes / Bocor</option>
+        <option value="RANTAI_BERMASALAH">Rantai Lepas / Bermasalah</option>
+        <option value="IOT_LOCK_ERROR">Kunci Smart-Lock IoT Error</option>
+        <option value="LAINNYA">Kendala Unit Lainnya</option>
+      </select>
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Kendala (min. 10 karakter)</label>
+      <textarea id="mhs-report-desc" rows="3" placeholder="Contoh: Rem depan tidak pakem saat menurun dari Gedung F..."
+        class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 outline-none focus:border-umy-600"></textarea>
+      <p id="mhs-report-err" class="text-[11px] text-red-600 mt-1 hidden"></p>
+    </div>
+    <div class="rounded-xl bg-amber-50 border border-amber-200 p-2.5 text-[11px] text-amber-900">
+      Unit sepeda otomatis dikunci (MAINTENANCE_LOCKED) dan hilang dari daftar pinjam sampai mekanik selesai memperbaiki.
+    </div>
+    <div class="flex gap-2 justify-end">
+      <button type="button" id="mhs-report-cancel" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Batal</button>
+      <button type="submit" id="mhs-report-submit" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">Kirim &amp; Kunci Unit</button>
+    </div>
+  </form>
+</div>
+
+<!-- Modal Bukti Pengembalian Sepeda (Struk Digital Otomatis) -->
+<div id="mhs-receipt-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-xl">
+    <div class="bg-umy-700 text-white px-5 py-4 flex items-center justify-between">
+      <div>
+        <div class="text-[11px] uppercase tracking-wider text-umy-200 font-semibold">Bukti Pengembalian Resmi</div>
+        <h3 class="text-base font-bold">Sepeda Berhasil Dikembalikan</h3>
+      </div>
+      <div class="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center text-xl">✓</div>
+    </div>
+    <div id="mhs-receipt-body" class="p-5 space-y-3 text-xs"></div>
+    <div class="px-5 pb-5">
+      <button type="button" id="mhs-receipt-close"
+        class="w-full py-2.5 rounded-xl bg-umy-600 hover:bg-umy-700 text-white text-xs font-bold">
+        Tutup Bukti Pengembalian
+      </button>
+    </div>
+  </div>
+</div>

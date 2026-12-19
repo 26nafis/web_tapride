@@ -1,0 +1,27 @@
+{
+  "name": "tapride-umy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TapRide UMY — Sistem Peminjaman Sepeda Kampus Berbasis Dynamic QR dan Smart-Lock Modular (Node.js + Express + EJS + MySQL Laragon)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "db:seed": "node database/seed.js",
+    "db:reset": "node database/seed.js --reset",
+    "test:validations": "node scripts/test-validations.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "jsqr": "^1.4.0",
+    "mysql2": "^3.12.0",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.33.5",
+    "zod": "^3.24.1"
+  }
+}
