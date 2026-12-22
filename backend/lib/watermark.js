@@ -18,10 +18,7 @@ function escapeXml(str) {
 
 function getUploadDir() {
   if (process.env.UPLOAD_DIR) return process.env.UPLOAD_DIR;
-  if (process.env.K_SERVICE || process.env.FUNCTION_TARGET) {
-    return path.join("/tmp", "tapride-uploads");
-  }
-  return path.join(process.cwd(), "public", "uploads");
+  return path.join(process.cwd(), "uploads");
 }
 
 async function validateAndWatermarkPhoto({
