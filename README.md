@@ -49,3 +49,20 @@ Buka aplikasi di browser: **http://localhost:3000/login**
 - **Petugas Pos P1**: `agus.satpam@umy.ac.id` (Bpk. Agus Santoso)
 - **Petugas Pos P2**: `hendra.satpam@umy.ac.id` (Bpk. Hendra Wijaya)
 - **Mahasiswa**: `bagas.pratama@mail.umy.ac.id`, `siti.rahma@mail.umy.ac.id`, `ahmad.fadil@mail.umy.ac.id`, `roni.saputra@mail.umy.ac.id`
+
+---
+
+## Deploy ke Vercel
+
+1. **Environment Variables** di Vercel Project Settings → Environment Variables:
+   - `DB_HOST` (host MySQL Cloud, mis. TiDB Cloud / Aiven — **bukan** `127.0.0.1`)
+   - `DB_PORT` (mis. `4000` untuk TiDB Cloud atau `3306` / port Aiven)
+   - `DB_USER`, `DB_PASSWORD`, `DB_NAME` (`tapride_umy`)
+   - `DB_SSL=true`
+   - `JWT_SECRET` (string acak min. 32 karakter)
+2. **Push ke GitHub & Redeploy**:
+   ```powershell
+   git add .
+   git commit -m "Add Vercel serverless config and split backend/frontend"
+   git push
+   ```

@@ -48,11 +48,15 @@ async function ensureSchemaInitialized() {
         multipleStatements: true,
       });
       try {
-        await bootstrapConn.query(
-          `CREATE DATABASE IF NOT EXISTS \`${dbName}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
-        );
+        try {
+          await bootstrapConn.query(
+            `CREATE DATABASE IF NOT EXISTS \`${dbName}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
+          );
+        } catch {
+          // Beberapa layanan MySQL Cloud (mis. Aiven/TiDB) sudah menyediakan database dan membatasi CREATE DATABASE
+        }
         await bootstrapConn.query(`USE \`${dbName}\``);
-        const schemaPath = path.join(process.cwd(), "database", "schema.sql");
+        const schemaPath = path.join(__dirname, "..", "database", "schema.sql");
         const ddl = fs.readFileSync(schemaPath, "utf8");
         await bootstrapConn.query(ddl);
       } finally {

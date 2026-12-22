@@ -18,7 +18,10 @@ function escapeXml(str) {
 
 function getUploadDir() {
   if (process.env.UPLOAD_DIR) return process.env.UPLOAD_DIR;
-  return path.join(process.cwd(), "uploads");
+  if (process.env.VERCEL || process.env.K_SERVICE || process.env.FUNCTION_TARGET) {
+    return path.join("/tmp", "tapride-uploads");
+  }
+  return path.join(__dirname, "..", "uploads");
 }
 
 async function validateAndWatermarkPhoto({
