@@ -1,11 +1,28 @@
+# Dependencies & builds
 node_modules/
-**/node_modules/
-.next/
-data/
-uploads/
-**/uploads/
-public/uploads/
+dist/
+rust/target/
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/jniLibs/
+android/local.properties
+
+# Environment, secrets & signing keys (NEVER push to GitHub)
 .env
-**/.env
-.env.local
+.env.*
+!.env.example
+.vercel/
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+*.pem
+*.key
+*secret*
+
+# OS / editor / logs
+.DS_Store
+Thumbs.db
 *.log
+*.tmp

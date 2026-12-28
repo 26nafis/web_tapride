@@ -1,68 +1,80 @@
-# TapRide UMY — Arsitektur Backend & Frontend Terpisah (JS + EJS + MySQL Laragon)
+<p align="center">
+  <img src="assets/icon.svg" width="96" height="96" alt="Logo TapRide UMY">
+</p>
 
-Struktur proyek di `E:\SEMESTER 5\TECHNOPREUNERSHIP\WEB`:
+# TapRide UMY — Aplikasi Android (Kotlin + Rust), Web Admin Vercel & PWA
 
-```text
-WEB/
-├── backend/       # Pure REST API + SSE + MySQL Laragon (Port 4000)
-│   ├── server.js
-│   ├── database/  # schema.sql & seed.js
-│   ├── lib/       # db.js, auth.js, validators.js, qr-service.js, watermark.js, realtime.js
-│   ├── routes/    # auth.js, stations.js, loans.js, tickets.js, admin.js, iot.js
-│   ├── scripts/   # test-validations.js
-│   └── uploads/   # Foto bukti pengembalian ber-watermark server
-│
-└── frontend/      # Pure Frontend EJS + Vanilla JS + Tailwind (Port 3000)
-    ├── server.js  # EJS renderer + transparent reverse proxy /api/* -> Backend :4000
-    ├── views/     # Semua template .ejs & partials
-    └── public/    # css/app.css & js/ (app-common.js, mahasiswa.js, petugas.js, admin.js)
-```
+Sistem peminjaman sepeda kampus **TapRide UMY** berbasis **1 QR Dinamis Pos (30 detik & sekali pakai)** dan **Smart-Lock IoT modular (Tahap 2)**.
+
+Dirancang dengan **1 aplikasi terpadu** untuk **Mahasiswa** dan **Petugas Pos**: yang membedakan tampilan hanyalah **akun yang login**. Petugas pos tidak dapat menampilkan kode QR pos di HP-nya sebelum **disetujui (granted) oleh Admin melalui Web Control Panel di Vercel**.
 
 ---
 
-## Cara Menjalankan (2 Terminal)
+## Arsitektur
 
-Pastikan **MySQL Laragon** sudah aktif (`Start All`).
+| Komponen | Lokasi | Peran |
+| :--- | :--- | :--- |
+| **Core Engine & JNI (Rust)** | `rust/tapride-core`, `rust/tapride-jni` | Logika bisnis tunggal (login, anti-replay QR, validasi rem, verifikasi fisik, tiket mekanik, kontrol grant petugas admin-only) dikompilasi ke `libtapride_core.so` |
+| **Aplikasi Android Native (Kotlin)** | `android/` | Jetpack Compose Material 3, CameraX + ZXing QR scanner/display, live photo return ber-watermark, Adaptive Icon custom logo TapRide UMY |
+| **Web Admin Control Panel & Sync API** | `src/`, `api/state.js`, `vercel.json` | Panel kontrol Admin (tab **`Akses Pos`** untuk Grant/Ubah Pos/Cabut perangkat petugas, KPI, log, tiket mekanik, IoT), mode `Aplikasi HP`, `Demo Sinkron`, dan endpoint `/api/state` di Vercel |
+| **PWA Android & Demo Statis** | `public/manifest.webmanifest`, `public/sw.js` | Bisa langsung di-install ke layar utama Android dari Chrome HTTPS (`GitHub Pages` / `Vercel`) |
+| **Logo Aplikasi** | `assets/icon.svg`, `public/icons/`, `android/app/src/main/res/drawable/` | Lambang sepeda putih geometris, sudut bidik QR & gelombang tap emas UMY (`#F7B800`) di atas perisai hijau tua UMY (`#014028` → `#0F5C3A`) |
 
-### Terminal 1 — Jalankan Backend (Port `4000`)
+---
+
+## Alur Login Tunggal & Grant Perangkat Pos
+
+1. **Mahasiswa** (`@mail.umy.ac.id`) membuka aplikasi Android / PWA → langsung masuk ke layar Mahasiswa (`Cek Sepeda`, `Scan QR`, `Riwayat`, `Lapor Rem`).
+2. **Calon Petugas Pos** (`@umy.ac.id` atau akun yang mengajukan perangkat lewat menu *Ajukan Perangkat Ini sebagai Pos Penjaga*) → masuk ke layar **Menunggu Persetujuan Admin Web**. **Kode QR pos masih terkunci.**
+3. **Admin Kampus** membuka **Web Control Panel (Vercel)** → tab **`Akses Pos`** → memilih pos (`P1`–`P9`) → klik **`Grant Akses Pos`** (atau tambah langsung lewat email).
+4. **HP Petugas Pos** otomatis membuka **Mode Perangkat Pos Penjaga** dengan tampilan QR dinamis besar khusus pos yang diberikan, antrean verifikasi foto fisik, daftar peminjaman aktif, dan riwayat.
+5. Jika Admin menekan **`Cabut Akses`**, layar QR di perangkat petugas langsung terkunci kembali.
+
+---
+
+## Instalasi di HP Android
+
+### Opsi 1 — Unduh APK Native (Kotlin + Rust)
+1. Buka tab **Actions** pada repo GitHub `kaiser-114/tapride-umy`.
+2. Pilih workflow **`Build Android APK (Kotlin + Rust JNI)`** terbaru yang berwarna hijau.
+3. Unduh artifact **`TapRide-UMY-Android-APK`**, ekstrak, lalu install `app-debug.apk` di HP Android.
+
+### Opsi 2 — Install Langsung via Chrome (PWA)
+1. Buka URL produksi (**Vercel** atau **GitHub Pages** `https://kaiser-114.github.io/tapride-umy/?view=mobile`) di Chrome Android.
+2. Ketuk menu Chrome `⋮` → **Tambahkan ke layar utama / Install app**.
+3. Logo TapRide UMY akan muncul di home screen seperti aplikasi native.
+
+---
+
+## Menjalankan & Menguji Lokal
+
+### Web / PWA & Admin Control Panel
 ```powershell
-cd "E:\SEMESTER 5\TECHNOPREUNERSHIP\WEB\backend"
 npm install
-npm run db:seed
-npm start
+npm run dev          # http://127.0.0.1:5173
+npm run typecheck    # tsc --noEmit
+npm test             # Vitest unit tests
+npm run build        # Build produksi dist/
 ```
-Backend API aktif di: `http://localhost:4000/api/health`
 
-### Terminal 2 — Jalankan Frontend (Port `3000`)
+Parameter URL cepat:
+- `/?view=mobile` — Mode Aplikasi HP (Login Tunggal)
+- `/?view=split` — Demo Sinkron (Mahasiswa + Petugas berdampingan)
+- `/?view=admin` — Panel Admin Web (Kontrol Akses Pos)
+- `/?view=officer` — Konsol Petugas Pos
+- `/?view=student` — Aplikasi Mahasiswa
+- Tambahkan `&phase=iot` untuk mode Tahap 2 (`Smart-Lock IoT + QR`) atau `&sync=https://DOMAIN-VERCEL` untuk sinkron cloud lintas perangkat.
+
+### Server Sinkron LAN (Laptop + HP di 1 Wi-Fi)
 ```powershell
-cd "E:\SEMESTER 5\TECHNOPREUNERSHIP\WEB\frontend"
-npm install
-npm start
+npm run build
+npm run demo:lan     # Port 4175 + SSE real-time
 ```
-Buka aplikasi di browser: **http://localhost:3000/login**
 
----
+### Rust Core Engine
+```powershell
+cargo test --manifest-path rust/Cargo.toml
+```
 
-## Daftar Akun Uji Coba (Password Semua Akun: `TapRideUMY2026!`)
-
-- **Admin & Mekanik**: `admin.tapride@umy.ac.id` (Nafis Spalanzani Indiarto)
-- **Petugas Pos P1**: `agus.satpam@umy.ac.id` (Bpk. Agus Santoso)
-- **Petugas Pos P2**: `hendra.satpam@umy.ac.id` (Bpk. Hendra Wijaya)
-- **Mahasiswa**: `bagas.pratama@mail.umy.ac.id`, `siti.rahma@mail.umy.ac.id`, `ahmad.fadil@mail.umy.ac.id`, `roni.saputra@mail.umy.ac.id`
-
----
-
-## Deploy ke Vercel
-
-1. **Environment Variables** di Vercel Project Settings → Environment Variables:
-   - `DB_HOST` (host MySQL Cloud, mis. TiDB Cloud / Aiven — **bukan** `127.0.0.1`)
-   - `DB_PORT` (mis. `4000` untuk TiDB Cloud atau `3306` / port Aiven)
-   - `DB_USER`, `DB_PASSWORD`, `DB_NAME` (`tapride_umy`)
-   - `DB_SSL=true`
-   - `JWT_SECRET` (string acak min. 32 karakter)
-2. **Push ke GitHub & Redeploy**:
-   ```powershell
-   git add .
-   git commit -m "Add Vercel serverless config and split backend/frontend"
-   git push
-   ```
+### Prototipe Lama
+Prototipe HTML awal tetap disimpan di [`public/legacy-prototype.html`](public/legacy-prototype.html).

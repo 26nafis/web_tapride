@@ -1,0 +1,3666 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TapRide UMY — Sistem Peminjaman Sepeda Kampus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #f4f6f5;
+      --bg-surface: #ffffff;
+      --bg-raised: #eef2ef;
+      --bg-subtle: #f7f9f8;
+      --border-hairline: rgba(17, 25, 21, 0.08);
+      --border-strong: rgba(17, 25, 21, 0.16);
+
+      --ink-primary: #111915;
+      --ink-secondary: #4a5750;
+      --ink-muted: #6c7972;
+
+      --accent: #0f5c3a;
+      --accent-hover: #0a462c;
+      --accent-soft: #e6f2ec;
+      --accent-ink: #0a462c;
+
+      --positive: #16a34a;
+      --positive-soft: #eaf7ef;
+      --warning: #b45309;
+      --warning-soft: #fef6e7;
+      --negative: #dc2626;
+      --negative-soft: #fdecec;
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+
+      --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --shadow-sm: 0 1px 2px rgba(17, 25, 21, 0.04);
+      --shadow-float: 0 8px 24px rgba(17, 25, 21, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, select, input {
+      font-family: inherit;
+    }
+
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(15, 92, 58, 0.18);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .muted {
+      color: var(--ink-muted);
+      font-size: 13px;
+    }
+
+    .icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    /* Top Navigation Bar (Quiet Chrome) */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0;
+      line-height: 1.2;
+      color: var(--ink-primary);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin: 2px 0 0;
+      line-height: 1.2;
+    }
+
+    .nav-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--bg-raised);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .nav-tab:hover {
+      color: var(--ink-primary);
+      background: rgba(17, 25, 21, 0.04);
+    }
+
+    .nav-tab.active {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Sub-Navigation for Officer & Admin Panels */
+    .subnav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .subnav-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--bg-raised);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .subnav-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .subnav-tab:hover {
+      color: var(--ink-primary);
+      background: rgba(17, 25, 21, 0.04);
+    }
+
+    .subnav-tab.active {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .subnav-count {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      line-height: 1;
+      padding: 3px 6px;
+      border-radius: 4px;
+      background: rgba(17, 25, 21, 0.08);
+      color: var(--ink-secondary);
+    }
+
+    .subnav-count.alert {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .phase-select {
+      height: 36px;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: border-color 140ms var(--ease);
+    }
+
+    .phase-select:hover {
+      border-color: rgba(17, 25, 21, 0.28);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .context-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      margin-bottom: 24px;
+    }
+
+    .context-text {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* View Panels */
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
+    .split-layout {
+      display: grid;
+      grid-template-columns: 380px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .split-layout { grid-template-columns: 1fr; }
+    }
+
+    /* Mobile Device Frame */
+    .phone-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 380px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 28px;
+      padding: 8px;
+      box-shadow: var(--shadow-float);
+    }
+
+    .phone-screen {
+      background: var(--bg-canvas);
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      height: 640px;
+    }
+
+    .phone-notch-bar {
+      background: var(--bg-surface);
+      padding: 8px 16px 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .phone-notch {
+      width: 48px;
+      height: 4px;
+      border-radius: 4px;
+      background: rgba(17, 25, 21, 0.14);
+    }
+
+    .phone-header {
+      background: var(--bg-surface);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-hairline);
+      position: relative;
+    }
+
+    .phone-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      height: 32px;
+    }
+
+    .phone-brand {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.2;
+    }
+
+    .phone-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-logout-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .header-logout-btn:hover {
+      background: var(--negative-soft);
+      border-color: rgba(220, 38, 38, 0.24);
+      color: var(--negative);
+    }
+
+    .header-account-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 32px;
+      padding: 0 8px 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+
+    .header-account-btn:hover {
+      background: var(--bg-raised);
+      border-color: var(--border-strong);
+    }
+
+    .account-status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .account-status-dot.active { background: var(--positive); }
+    .account-status-dot.suspended { background: var(--negative); }
+
+    .header-account-name {
+      max-width: 112px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .account-popover {
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 16px;
+      left: 16px;
+      z-index: 30;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-float);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .account-popover-title {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      padding: 4px 8px;
+    }
+
+    .account-option {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: var(--radius-md);
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+
+    .account-option:hover {
+      background: var(--bg-subtle);
+    }
+
+    .account-option.active {
+      background: var(--accent-soft);
+      border-color: rgba(15, 92, 58, 0.16);
+    }
+
+    .account-option-info {
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .account-option-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      line-height: 1.3;
+    }
+
+    .account-option-meta {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .phone-body {
+      padding: 16px 16px 28px;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(17, 25, 21, 0.16) transparent;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .phone-body::-webkit-scrollbar {
+      width: 4px;
+    }
+    .phone-body::-webkit-scrollbar-thumb {
+      background: rgba(17, 25, 21, 0.16);
+      border-radius: 4px;
+    }
+
+    .phone-scroll-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      will-change: transform;
+    }
+
+    /* Cek Sepeda (Redesigned Scrollable View) */
+    .stock-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .stock-metric {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stock-metric-value {
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.1;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stock-metric-label {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .stock-section-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      padding: 4px 4px 0;
+    }
+
+    .stock-station-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stock-station-card.inactive {
+      background: var(--bg-subtle);
+      opacity: 0.72;
+    }
+
+    .stock-station-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .stock-station-code {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .stock-station-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.3;
+    }
+
+    .stock-station-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .stock-bar-track {
+      width: 100%;
+      height: 4px;
+      background: var(--bg-raised);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .stock-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 4px;
+    }
+
+    /* Bottom Navigation Bar (Student App) */
+    .phone-bottom-nav {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-hairline);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: end;
+      height: 64px;
+      padding: 0 12px 8px;
+      margin-top: auto;
+    }
+
+    .bottom-nav-item,
+    .bottom-nav-center {
+      border: none;
+      background: transparent;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.2;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: color 140ms var(--ease);
+    }
+
+    .bottom-nav-icon {
+      width: 44px;
+      height: 28px;
+      border-radius: var(--radius-md);
+      display: grid;
+      place-items: center;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .bottom-nav-item:hover:not(.active) .bottom-nav-icon {
+      background: var(--bg-raised);
+      color: var(--ink-primary);
+    }
+
+    .bottom-nav-item.active,
+    .bottom-nav-center.active {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .bottom-nav-item.active .bottom-nav-icon {
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+    }
+
+    .bottom-nav-fab {
+      width: 52px;
+      height: 44px;
+      margin-top: -20px;
+      border-radius: var(--radius-xl);
+      background: var(--accent);
+      color: #ffffff;
+      border: 4px solid var(--bg-surface);
+      box-shadow: 0 4px 12px rgba(17, 25, 21, 0.12);
+      display: grid;
+      place-items: center;
+      transition: background-color 140ms var(--ease), transform 120ms var(--ease);
+    }
+
+    .bottom-nav-center:hover .bottom-nav-fab {
+      background: var(--accent-hover);
+    }
+
+    .bottom-nav-center:active .bottom-nav-fab,
+    .bottom-nav-item:active .bottom-nav-icon {
+      transform: scale(0.96);
+    }
+
+    /* Badges & Status Tags */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .badge-neutral { background: var(--bg-raised); color: var(--ink-secondary); }
+    .badge-accent { background: var(--accent-soft); color: var(--accent-ink); }
+    .badge-positive { background: var(--positive-soft); color: var(--positive); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); }
+    .badge-negative { background: var(--negative-soft); color: var(--negative); }
+
+    .badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .card:last-child {
+      margin-bottom: 0;
+    }
+
+    .phone-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .phone-card .card-header {
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0;
+      line-height: 1.3;
+      color: var(--ink-primary);
+    }
+
+    .phone-card .card-title {
+      font-size: 15px;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin: 4px 0 0;
+      line-height: 1.4;
+    }
+
+    /* Form Controls */
+    .field-group {
+      margin-bottom: 16px;
+    }
+
+    .phone-card .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+    }
+
+    .select {
+      width: 100%;
+      height: 36px;
+      font-size: 13px;
+      padding: 0 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    .select-compact {
+      width: auto;
+      min-width: 220px;
+      max-width: 100%;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .filter-select {
+      width: auto;
+      min-width: 160px;
+      flex: 1 1 160px;
+      max-width: 260px;
+    }
+
+    .manual-token-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .token-input {
+      flex: 1;
+      min-width: 0;
+      height: 36px;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+    }
+
+    .token-input::placeholder {
+      color: var(--ink-muted);
+      font-weight: 400;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 16px;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease), transform 120ms var(--ease);
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-block { width: 100%; }
+    .btn-sm { height: 32px; padding: 0 12px; font-size: 13px; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover:not(:disabled) { background: var(--bg-raised); }
+
+    .btn-ghost-danger {
+      background: transparent;
+      color: var(--negative);
+      border-color: rgba(220, 38, 38, 0.24);
+    }
+    .btn-ghost-danger:hover:not(:disabled) { background: var(--negative-soft); }
+
+    .btn-danger {
+      background: var(--negative);
+      color: #ffffff;
+    }
+    .btn-danger:hover:not(:disabled) { background: #b91c1c; }
+
+    /* Token Strip in Phone */
+    .token-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    /* Bike Selector Grid */
+    .bike-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .bike-chip {
+      height: 36px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      text-align: center;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease), transform 120ms var(--ease);
+    }
+
+    .bike-chip:active:not(:disabled) { transform: scale(0.97); }
+    .bike-chip.ready:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
+    .bike-chip.selected {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .bike-chip.busy {
+      background: var(--bg-raised);
+      color: var(--ink-muted);
+      border-color: transparent;
+      cursor: not-allowed;
+    }
+    .bike-chip.damaged {
+      background: var(--negative-soft);
+      color: var(--negative);
+      border-color: rgba(220, 38, 38, 0.25);
+      cursor: not-allowed;
+    }
+
+    .legend-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .swatch-selected { background: var(--accent); }
+    .swatch-ready { background: var(--bg-surface); border: 1px solid var(--border-strong); }
+    .swatch-damaged { background: var(--negative); }
+
+    /* Safety Check */
+    .safety-box {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--ink-secondary);
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+
+    .safety-box input {
+      margin: 2px 0 0;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* Alert Banner */
+    .alert-banner {
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      border: 1px solid transparent;
+    }
+    .alert-negative {
+      background: var(--negative-soft);
+      border-color: rgba(220, 38, 38, 0.2);
+      color: var(--negative);
+    }
+
+    /* Live Camera Simulation */
+    .camera-stage {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #141916;
+      color: #edf2ef;
+      border: 1px solid rgba(17, 25, 21, 0.2);
+      margin-bottom: 12px;
+    }
+
+    .camera-canvas {
+      padding: 16px;
+      min-height: 128px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .camera-frame-guide {
+      width: 100%;
+      border: 1px dashed rgba(255, 255, 255, 0.32);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    /* QR Scanner Viewfinder */
+    .qr-scanner-stage {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #141916;
+      color: #edf2ef;
+      border: 1px solid rgba(17, 25, 21, 0.2);
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+
+    .qr-scanner-view {
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .qr-reticle {
+      width: 104px;
+      height: 104px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .qr-reticle svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .qr-scanner-hint {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.8);
+      line-height: 1.4;
+    }
+
+    .lock-notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--ink-secondary);
+      margin-bottom: 12px;
+    }
+
+    .watermark-bar {
+      background: rgba(0, 0, 0, 0.55);
+      padding: 8px 12px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: #c5d1ca;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    /* Divider Section inside Card */
+    .card-divider {
+      border-top: 1px solid var(--border-hairline);
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+
+    /* List Rows (Stock & History) */
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .list-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      font-size: 13px;
+    }
+
+    .list-row-title {
+      font-weight: 500;
+      color: var(--ink-primary);
+      line-height: 1.35;
+    }
+
+    .list-row-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .history-detail-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .history-toggle-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .history-toggle-left {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .history-route {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.3;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .history-summary-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.3;
+    }
+
+    .history-toggle-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .history-chevron {
+      color: var(--ink-muted);
+      display: inline-flex;
+      transition: transform 160ms var(--ease), color 140ms var(--ease);
+    }
+
+    .history-toggle-btn[aria-expanded="true"] .history-chevron {
+      transform: rotate(180deg);
+      color: var(--ink-primary);
+    }
+
+    .history-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 12px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .history-meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .history-meta-item.full {
+      grid-column: 1 / -1;
+    }
+
+    .history-meta-label {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .history-meta-value {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .history-note {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      line-height: 1.4;
+    }
+
+    /* Officer Dashboard: Single Unified Dynamic QR */
+    .qr-single-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    .qr-box {
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+    }
+
+    .qr-box-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .qr-svg-wrap {
+      width: 152px;
+      height: 152px;
+      padding: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      margin: 12px 0;
+    }
+
+    .token-pill {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      background: var(--ink-primary);
+      color: #ffffff;
+      padding: 4px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+    }
+
+    .token-pill.secondary {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .countdown-track {
+      width: 100%;
+      max-width: 200px;
+      height: 4px;
+      background: var(--border-hairline);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .countdown-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--accent);
+      transform-origin: left center;
+      transition: transform 300ms linear, background-color 180ms var(--ease);
+    }
+
+    .countdown-fill.low {
+      background: var(--negative);
+    }
+
+    .qr-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+      max-width: 240px;
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    /* Pending Verification Cards */
+    .pending-item {
+      border: 1px solid rgba(180, 83, 9, 0.22);
+      background: var(--warning-soft);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .pending-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .pending-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .proof-thumb {
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px;
+      border-bottom: 1px solid var(--border-hairline);
+      vertical-align: middle;
+    }
+
+    th {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      background: var(--bg-subtle);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Admin Dashboard */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.15;
+      margin: 8px 0 4px;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-meta {
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .admin-grid { grid-template-columns: 1fr; }
+    }
+
+    .admin-section-gap {
+      margin-top: 20px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 200px 1fr 48px;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 0;
+      font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+      .admin-section-gap {
+      margin-top: 20px;
+    }
+
+    .bar-row { grid-template-columns: 140px 1fr 40px; }
+    }
+
+    .bar-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .bar-label-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .bar-track {
+      height: 8px;
+      background: var(--bg-raised);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: rgba(17, 25, 21, 0.22);
+      border-radius: 4px;
+    }
+
+    .bar-fill.pilot {
+      background: var(--accent);
+    }
+
+    .flex-gap {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 90;
+      background: var(--ink-primary);
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-float);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 180ms var(--ease), transform 180ms var(--ease);
+      max-width: 380px;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 640px) {
+      .topbar-inner { padding: 12px 16px; }
+      .workspace { padding: 16px; }
+      .nav-tabs { width: 100%; }
+      .nav-tab { flex: 1; text-align: center; padding: 0 8px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18.5" cy="17.5" r="3.5"></circle>
+            <circle cx="5.5" cy="17.5" r="3.5"></circle>
+            <circle cx="15" cy="5" r="1"></circle>
+            <path d="M12 17.5V14l-3-3 4-3 2 3h2"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">TapRide UMY</h1>
+          <p class="brand-sub">Peminjaman Sepeda Kampus</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Tampilan perangkat">
+        <button class="nav-tab active" data-view="split">Demo Sinkron</button>
+        <button class="nav-tab" data-view="student">Mahasiswa</button>
+        <button class="nav-tab" data-view="officer">Petugas Pos</button>
+        <button class="nav-tab" data-view="admin">Admin &amp; Teknisi</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <select id="phaseSelect" class="phase-select" aria-label="Pilih tahap implementasi">
+          <option value="pilot">Tahap 1 · Uji Coba 2 Pos (Software)</option>
+          <option value="iot">Tahap 2 · Smart-Lock IoT + QR</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="context-strip">
+      <div class="context-text">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="contextSummary"></span>
+      </div>
+      <button class="btn btn-secondary btn-sm" id="resetDemoBtn">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+          <path d="M3 3v5h5"></path>
+        </svg>
+        Reset Simulasi
+      </button>
+    </section>
+
+    <section id="view-split" class="view-panel active">
+      <div class="split-layout">
+        <div id="splitStudentMount" class="phone-wrap"></div>
+        <div id="splitOfficerMount"></div>
+      </div>
+    </section>
+
+    <section id="view-student" class="view-panel">
+      <div class="phone-wrap" id="soloStudentMount"></div>
+    </section>
+
+    <section id="view-officer" class="view-panel">
+      <div id="soloOfficerMount"></div>
+    </section>
+
+    <section id="view-admin" class="view-panel">
+      <div id="adminMount"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // --- Unified 16px Line Icons (stroke 1.5) ---
+    function icon(name) {
+      const paths = {
+        qr: '<rect width="5" height="5" x="3" y="3" rx="1"></rect><rect width="5" height="5" x="16" y="3" rx="1"></rect><rect width="5" height="5" x="3" y="16" rx="1"></rect><path d="M21 16h-3a2 2 0 0 0-2 2v3"></path><path d="M21 21v.01"></path><path d="M12 7v3a2 2 0 0 1-2 2H7"></path><path d="M3 12h.01"></path><path d="M12 3h.01"></path><path d="M12 16v.01"></path><path d="M16 12h1"></path><path d="M21 12v.01"></path><path d="M12 21v-1"></path>',
+        camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle>',
+        lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>',
+        check: '<path d="M20 6 9 17l-5-5"></path>',
+        alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path>',
+        wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>',
+        radio: '<path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path>',
+        mapPin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle>',
+        scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><rect width="8" height="8" x="8" y="8" rx="1"></rect>',
+        receipt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"></path><path d="M8 7h8"></path><path d="M8 11h8"></path><path d="M8 15h5"></path>',
+        user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle>',
+        bike: '<circle cx="18.5" cy="17.5" r="3.5"></circle><circle cx="5.5" cy="17.5" r="3.5"></circle><circle cx="15" cy="5" r="1"></circle><path d="M12 17.5V14l-3-3 4-3 2 3h2"></path>',
+        logOut: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" x2="9" y1="12" y2="12"></line>',
+        chevronDown: '<path d="m6 9 6 6 6-6"></path>'
+      };
+      return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ''}</svg>`;
+    }
+
+    // --- Deterministic Real-Looking QR SVG Generator (Zero External Libs) ---
+    function generateQrSvg(seedText, accentColor = '#111915') {
+      const size = 21;
+      let hash = 2166136261;
+      for (let i = 0; i < seedText.length; i++) {
+        hash ^= seedText.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      const nextBit = () => {
+        hash ^= hash << 13;
+        hash ^= hash >>> 17;
+        hash ^= hash << 5;
+        return (hash >>> 0) % 2 === 0;
+      };
+      const isFinder = (r, c) =>
+        (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+
+      let rects = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          let fill = false;
+          if (isFinder(r, c)) {
+            const lr = r < 7 ? r : r - (size - 7);
+            const lc = c < 7 ? c : c - (size - 7);
+            fill = lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
+          } else if (r === 7 || c === 7) {
+            fill = false;
+          } else {
+            fill = nextBit();
+          }
+          if (fill) rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="${accentColor}" />`;
+        }
+      }
+      return `<svg viewBox="0 0 ${size} ${size}" width="100%" height="100%" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
+    }
+
+    function randomCode(len = 4) {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function formatTime(date = new Date()) {
+      return date.toTimeString().slice(0, 8) + ' WIB';
+    }
+
+    function formatDuration(startedAt) {
+      const m = String(startedAt || '').match(/(\d{2}):(\d{2}):(\d{2})/);
+      if (!m) return '1 mnt';
+      const now = new Date();
+      const start = new Date(now);
+      start.setHours(Number(m[1]), Number(m[2]), Number(m[3]), 0);
+      let diffSec = Math.max(1, Math.round((now - start) / 1000));
+      if (diffSec < 60) return `${diffSec} dtk`;
+      const mins = Math.max(1, Math.round(diffSec / 60));
+      return `${mins} mnt`;
+    }
+
+    function shortStationName(station) {
+      const parts = station.name.split('—');
+      return parts.length > 1 ? parts[1].split('(')[0].trim() : station.name;
+    }
+
+    const STATION_PREFIX = {
+      'pos-f': 'P1',
+      'pos-p': 'P2',
+      'pos-u': 'P3',
+      'pos-s': 'P4',
+      'pos-m': 'P5',
+      'pos-b': 'P6',
+      'pos-k': 'P7',
+      'pos-a': 'P8',
+      'pos-g': 'P9'
+    };
+
+    // --- Initial Campus Data (UMY 9 Pos & 210 Sepeda; Uji Coba 2 Pos Tersibuk) ---
+    function createInitialState() {
+      return {
+        view: 'split',
+        phase: 'pilot',
+        studentTab: 'borrow',
+        officerTab: 'qr',
+        adminTab: 'overview',
+        iotLocationFilter: 'all',
+        iotStatusFilter: 'all',
+        activeStudentId: 'm1',
+        loggedOut: false,
+        accountMenuOpen: false,
+        activeStationId: 'pos-f',
+        selectedBikeId: 'F-01',
+        qrScannerOpen: false,
+        unattendedReturnOpen: false,
+        scannedStationId: null,
+        scannedToken: null,
+        manualTokenInput: '',
+        expandedHistoryIds: {},
+        safetyChecked: false,
+        returnTargetStationId: 'pos-p',
+        cameraPreviewCaptured: false,
+        qrSecondsLeft: 30,
+        qrTokens: {
+          'pos-f': { token: 'P1-84K9', usedCount: 0 },
+          'pos-p': { token: 'P2-52V4', usedCount: 0 },
+          'pos-u': { token: 'P3-91D6', usedCount: 0 },
+          'pos-s': { token: 'P4-63H2', usedCount: 0 },
+          'pos-m': { token: 'P5-19R7', usedCount: 0 },
+          'pos-b': { token: 'P6-48N3', usedCount: 0 },
+          'pos-k': { token: 'P7-75Q5', usedCount: 0 },
+          'pos-a': { token: 'P8-36V8', usedCount: 0 },
+          'pos-g': { token: 'P9-82L1', usedCount: 0 }
+        },
+        students: [
+          { id: 'm1', name: 'Bagas Setiawan', nim: '20250140044', email: 'bagas.setiawan.ft20@mail.umy.ac.id', status: 'Aktif' },
+          { id: 'm2', name: 'Nadia Kusuma', nim: '20240140112', email: 'nadia.kusuma.fk24@mail.umy.ac.id', status: 'Aktif' },
+          { id: 'm3', name: 'Farhan Hakim', nim: '20240140099', email: 'farhan.hakim.ft24@mail.umy.ac.id', status: 'Aktif' }
+        ],
+        stations: [
+          { id: 'pos-f', name: 'P1 — Gedung F (Teknik)', pilot: true, officers: 'Bpk. Agus & Bpk. Hendra', totalFleet: 25, iotEnabled: true, trips: 68 },
+          { id: 'pos-p', name: 'P2 — Perpustakaan & Admisi', pilot: true, officers: 'Bpk. Suryo & Bpk. Dimas', totalFleet: 25, iotEnabled: true, trips: 54 },
+          { id: 'pos-u', name: 'P3 — Gedung E / Unires', pilot: false, officers: '2 Petugas Unires', totalFleet: 28, iotEnabled: false, trips: 31 },
+          { id: 'pos-s', name: 'P4 — Sportorium UMY', pilot: false, officers: '2 Petugas Pos', totalFleet: 22, iotEnabled: false, trips: 19 },
+          { id: 'pos-m', name: 'P5 — Masjid KH Ahmad Dahlan', pilot: false, officers: '2 Petugas Pos', totalFleet: 24, iotEnabled: false, trips: 22 },
+          { id: 'pos-b', name: 'P6 — Kantin Boga', pilot: false, officers: '1 Petugas Pos', totalFleet: 20, iotEnabled: false, trips: 25 },
+          { id: 'pos-k', name: 'P7 — Fakultas Kedokteran', pilot: false, officers: '2 Petugas Pos', totalFleet: 22, iotEnabled: false, trips: 16 },
+          { id: 'pos-a', name: 'P8 — Gedung AR Fachruddin A', pilot: false, officers: '2 Petugas Pos', totalFleet: 24, iotEnabled: false, trips: 18 },
+          { id: 'pos-g', name: 'P9 — Gerbang Selatan', pilot: false, officers: '2 Petugas Pos', totalFleet: 20, iotEnabled: false, trips: 14 }
+        ],
+        bikes: [
+          { id: 'F-01', stationId: 'pos-f', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci 12V' },
+          { id: 'F-02', stationId: 'pos-f', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci 12V' },
+          { id: 'F-03', stationId: 'pos-f', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci 12V' },
+          { id: 'F-04', stationId: 'pos-f', status: 'Perlu Cek Rem', brake: 'Rem Depan Longgar', lockState: 'Dikunci Mekanik' },
+          { id: 'F-05', stationId: 'pos-f', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci 12V' },
+          { id: 'F-06', stationId: 'pos-f', status: 'Dipinjam', brake: 'Layak', lockState: 'Terbuka' },
+          { id: 'F-07', stationId: 'pos-f', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci 12V' },
+          { id: 'F-08', stationId: 'pos-f', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci 12V' },
+          { id: 'P-01', stationId: 'pos-p', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci 12V' },
+          { id: 'P-02', stationId: 'pos-p', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci 12V' },
+          { id: 'P-03', stationId: 'pos-p', status: 'Perlu Cek Rem', brake: 'Ban Belakang Kempes', lockState: 'Dikunci Mekanik' },
+          { id: 'P-04', stationId: 'pos-p', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci 12V' },
+          { id: 'U-01', stationId: 'pos-u', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci' },
+          { id: 'U-02', stationId: 'pos-u', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci' },
+          { id: 'U-03', stationId: 'pos-u', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci' },
+          { id: 'U-04', stationId: 'pos-u', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci' },
+          { id: 'S-01', stationId: 'pos-s', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci' },
+          { id: 'S-02', stationId: 'pos-s', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci' },
+          { id: 'S-03', stationId: 'pos-s', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci' },
+          { id: 'S-04', stationId: 'pos-s', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci' },
+          { id: 'M-01', stationId: 'pos-m', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci' },
+          { id: 'M-02', stationId: 'pos-m', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci' },
+          { id: 'M-03', stationId: 'pos-m', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci' },
+          { id: 'M-04', stationId: 'pos-m', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci' },
+          { id: 'B-01', stationId: 'pos-b', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci' },
+          { id: 'B-02', stationId: 'pos-b', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci' },
+          { id: 'B-03', stationId: 'pos-b', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci' },
+          { id: 'B-04', stationId: 'pos-b', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci' },
+          { id: 'K-01', stationId: 'pos-k', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci' },
+          { id: 'K-02', stationId: 'pos-k', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci' },
+          { id: 'K-03', stationId: 'pos-k', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci' },
+          { id: 'K-04', stationId: 'pos-k', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci' },
+          { id: 'A-01', stationId: 'pos-a', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci' },
+          { id: 'A-02', stationId: 'pos-a', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci' },
+          { id: 'A-03', stationId: 'pos-a', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci' },
+          { id: 'A-04', stationId: 'pos-a', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci' },
+          { id: 'G-01', stationId: 'pos-g', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci' },
+          { id: 'G-02', stationId: 'pos-g', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci' },
+          { id: 'G-03', stationId: 'pos-g', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci' },
+          { id: 'G-04', stationId: 'pos-g', status: 'Siap Pakai', brake: 'Layak', lockState: 'Terkunci' }
+        ],
+        activeLoans: [
+          {
+            id: 'TRX-101',
+            studentId: 'm3',
+            studentName: 'Farhan Hakim',
+            nim: '20240140099',
+            email: 'farhan.hakim.ft24@mail.umy.ac.id',
+            bikeId: 'F-06',
+            fromStation: 'pos-f',
+            toStation: 'pos-f',
+            startedAt: '08:14:22 WIB',
+            status: 'Menunggu Verifikasi Fisik',
+            borrowMethod: 'QR Dinamis Pos',
+            returnMode: 'Kamera Langsung',
+            watermark: '2026-12-18 08:32:10 WIB | P1 | UNIT F-06 | NIM 20240140099',
+            tokenUsed: 'P1-41X8'
+          }
+        ],
+        damageTickets: [
+          { id: 'TK-01', bikeId: 'F-04', stationName: 'P1 — Gedung F', issue: 'Rem Depan Longgar', reporter: '20240140088', time: '07:40 WIB', status: 'Menunggu Mekanik' },
+          { id: 'TK-02', bikeId: 'P-03', stationName: 'P2 — Perpustakaan', issue: 'Ban Belakang Kempes', reporter: 'Petugas P2', time: '08:05 WIB', status: 'Menunggu Mekanik' }
+        ],
+        history: [
+          {
+            id: 'TRX-098',
+            studentId: 'm1',
+            studentName: 'Bagas Setiawan',
+            nim: '20250140044',
+            email: 'bagas.setiawan.ft20@mail.umy.ac.id',
+            bikeId: 'F-02',
+            fromStation: 'pos-f',
+            toStation: 'pos-p',
+            route: 'Gedung F → Perpustakaan',
+            startedAt: '07:50:12 WIB',
+            returnedAt: '08:02:14 WIB',
+            duration: '12 mnt',
+            borrowMethod: 'QR Dinamis Pos',
+            returnMethod: 'QR Dinamis Pos',
+            tokenUsed: 'P1-32M7',
+            verifiedBy: 'Petugas P2',
+            note: 'Unit dikembalikan langsung dan dikunci di rak',
+            result: 'Selesai'
+          },
+          {
+            id: 'TRX-095',
+            studentId: 'm2',
+            studentName: 'Nadia Kusuma',
+            nim: '20240140112',
+            email: 'nadia.kusuma.fk24@mail.umy.ac.id',
+            bikeId: 'P-01',
+            fromStation: 'pos-p',
+            toStation: 'pos-f',
+            route: 'Perpustakaan → Gedung F',
+            startedAt: '07:17:20 WIB',
+            returnedAt: '07:35:40 WIB',
+            duration: '18 mnt',
+            borrowMethod: 'QR Dinamis Pos',
+            returnMethod: 'Verifikasi Foto',
+            tokenUsed: 'P2-77B4',
+            verifiedBy: 'Petugas P1',
+            note: 'Foto parkir dan fisik unit terverifikasi di rak',
+            result: 'Selesai'
+          }
+        ]
+      };
+    }
+
+    let state = createInitialState();
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function getStation(id) {
+      return state.stations.find(s => s.id === id) || state.stations[0];
+    }
+
+    function getVisibleStations() {
+      return state.phase === 'pilot' ? state.stations.filter(s => s.pilot) : state.stations;
+    }
+
+    function getCurrentStudent() {
+      return state.students.find(s => s.id === state.activeStudentId) || state.students[0];
+    }
+
+    function getStudentLoan(studentId) {
+      return state.activeLoans.find(l => l.studentId === studentId);
+    }
+
+    function selectStation(stationId) {
+      state.activeStationId = stationId;
+      const firstReady = state.bikes.find(b => b.stationId === stationId && b.status === 'Siap Pakai');
+      state.selectedBikeId = firstReady ? firstReady.id : '';
+      renderAll();
+    }
+
+    function rotateStationQr(stationId, reason = 'auto') {
+      const prefix = STATION_PREFIX[stationId] || 'P1';
+      state.qrTokens[stationId] = {
+        token: `${prefix}-${randomCode(4)}`,
+        usedCount: (state.qrTokens[stationId]?.usedCount || 0) + (reason === 'consumed' ? 1 : 0)
+      };
+      if (reason === 'auto') state.qrSecondsLeft = 30;
+    }
+
+    setInterval(() => {
+      state.qrSecondsLeft -= 1;
+      if (state.qrSecondsLeft <= 0) {
+        Object.keys(state.qrTokens).forEach(k => rotateStationQr(k, 'auto'));
+        state.qrSecondsLeft = 30;
+      }
+      updateCountdownDomOnly();
+    }, 1000);
+
+    function updateCountdownDomOnly() {
+      document.querySelectorAll('[data-qr-seconds]').forEach(el => {
+        el.textContent = `${state.qrSecondsLeft} dtk`;
+      });
+      document.querySelectorAll('[data-qr-fill]').forEach(el => {
+        el.style.transform = `scaleX(${state.qrSecondsLeft / 30})`;
+        el.classList.toggle('low', state.qrSecondsLeft <= 7);
+      });
+      if (state.qrSecondsLeft === 30) renderAll();
+    }
+
+    function switchStudentAccount(studentId) {
+      state.activeStudentId = studentId;
+      state.loggedOut = false;
+      state.accountMenuOpen = false;
+      state.qrScannerOpen = false;
+      state.unattendedReturnOpen = false;
+      state.scannedStationId = null;
+      state.scannedToken = null;
+      state.manualTokenInput = '';
+      state.expandedHistoryIds = {};
+      state.safetyChecked = false;
+      state.cameraPreviewCaptured = false;
+      renderAll();
+    }
+
+    function toggleStudentHistory(historyId) {
+      state.expandedHistoryIds[historyId] = !state.expandedHistoryIds[historyId];
+      renderAll();
+    }
+
+    function handleStudentLogout() {
+      state.loggedOut = true;
+      state.accountMenuOpen = false;
+      state.qrScannerOpen = false;
+      state.unattendedReturnOpen = false;
+      state.scannedStationId = null;
+      state.scannedToken = null;
+      state.manualTokenInput = '';
+      state.safetyChecked = false;
+      state.cameraPreviewCaptured = false;
+      showToast('Berhasil keluar dari akun mahasiswa');
+      renderAll();
+    }
+
+    function handleStudentLogin(studentId) {
+      switchStudentAccount(studentId);
+      state.studentTab = 'borrow';
+      showToast(`Masuk sebagai ${getCurrentStudent().name}`);
+      renderAll();
+    }
+
+    function handleOpenQrCamera() {
+      const student = getCurrentStudent();
+      if (student.status === 'Auto-Suspended') {
+        state.studentTab = 'borrow';
+        state.qrScannerOpen = false;
+        showToast('Akun ditangguhkan. Tidak dapat meminjam unit');
+        renderAll();
+        return;
+      }
+      const existingLoan = getStudentLoan(student.id) || state.activeLoans.find(l => l.nim === student.nim);
+      if (existingLoan) {
+        state.studentTab = 'borrow';
+        state.unattendedReturnOpen = false;
+        state.scannedStationId = null;
+        state.scannedToken = null;
+        state.manualTokenInput = '';
+        if (existingLoan.status === 'Sedang Dipinjam') {
+          state.qrScannerOpen = true;
+          showToast('Kamera dibuka untuk pengembalian');
+        } else {
+          state.qrScannerOpen = false;
+          showToast('Menunggu verifikasi fisik pengembalian');
+        }
+        renderAll();
+        return;
+      }
+      state.studentTab = 'borrow';
+      state.qrScannerOpen = true;
+      state.unattendedReturnOpen = false;
+      state.scannedStationId = null;
+      state.scannedToken = null;
+      state.manualTokenInput = '';
+      state.safetyChecked = false;
+      renderAll();
+    }
+
+    function formatQrTokenValue(raw) {
+      const clean = String(raw || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 6);
+      if (clean.length <= 2) return clean;
+      return `${clean.slice(0, 2)}-${clean.slice(2)}`;
+    }
+
+    function handleManualTokenInput(el) {
+      const formatted = formatQrTokenValue(el.value);
+      state.manualTokenInput = formatted;
+      el.value = formatted;
+    }
+
+    function handleSubmitManualToken() {
+      const student = getCurrentStudent();
+      const formatted = formatQrTokenValue(state.manualTokenInput);
+      state.manualTokenInput = formatted;
+      if (formatted.length < 7) {
+        showToast('Lengkapi kode token QR (contoh: P1-84K9)');
+        return;
+      }
+
+      const visibleIds = new Set(getVisibleStations().map(s => s.id));
+      const matchedStationId = Object.keys(state.qrTokens).find(
+        sid => visibleIds.has(sid) && state.qrTokens[sid]?.token === formatted
+      );
+
+      if (!matchedStationId) {
+        showToast('Token QR tidak cocok atau sudah kedaluwarsa');
+        return;
+      }
+
+      state.manualTokenInput = '';
+      const existingLoan = getStudentLoan(student.id) || state.activeLoans.find(l => l.nim === student.nim);
+      if (existingLoan) {
+        if (existingLoan.status === 'Sedang Dipinjam') {
+          handleReturnWithOfficer(matchedStationId, 'qr');
+          return;
+        }
+        state.qrScannerOpen = false;
+        showToast('Pengembalian masih menunggu verifikasi fisik petugas');
+        renderAll();
+        return;
+      }
+
+      const station = getStation(matchedStationId);
+      state.activeStationId = matchedStationId;
+      state.scannedStationId = matchedStationId;
+      state.scannedToken = formatted;
+      state.qrScannerOpen = false;
+      const firstReady = state.bikes.find(b => b.stationId === matchedStationId && b.status === 'Siap Pakai');
+      state.selectedBikeId = firstReady ? firstReady.id : '';
+      showToast(`Token valid · Terdeteksi di ${shortStationName(station)}`);
+      renderAll();
+    }
+
+    function handleCenterNavTap() {
+      handleOpenQrCamera();
+    }
+
+    function handleCompleteQrScan(method = 'qr') {
+      const student = getCurrentStudent();
+      const existingLoan = getStudentLoan(student.id) || state.activeLoans.find(l => l.nim === student.nim);
+      const detectedStationId = state.activeStationId;
+      const station = getStation(detectedStationId);
+      const useRfid = state.phase === 'iot' && method === 'rfid';
+
+      if (existingLoan) {
+        if (existingLoan.status === 'Sedang Dipinjam') {
+          handleReturnWithOfficer(detectedStationId, useRfid ? 'rfid' : 'qr');
+          return;
+        }
+        state.qrScannerOpen = false;
+        showToast('Pengembalian masih menunggu verifikasi fisik petugas');
+        renderAll();
+        return;
+      }
+
+      const tokenObj = state.qrTokens[detectedStationId] || state.qrTokens['pos-f'];
+      state.scannedStationId = detectedStationId;
+      state.scannedToken = useRfid ? `RFID-${student.nim.slice(-4)}` : tokenObj.token;
+      state.qrScannerOpen = false;
+      state.manualTokenInput = '';
+      const firstReady = state.bikes.find(b => b.stationId === detectedStationId && b.status === 'Siap Pakai');
+      state.selectedBikeId = firstReady ? firstReady.id : '';
+      showToast(
+        useRfid
+          ? `KTM terbaca di ${shortStationName(station)}`
+          : `QR valid · Terdeteksi di ${shortStationName(station)}`
+      );
+      renderAll();
+    }
+
+    // --- Core Interactive Actions ---
+    function handleBorrowBike() {
+      const student = getCurrentStudent();
+      if (student.status === 'Auto-Suspended') {
+        showToast('Akun ditangguhkan. Hubungi Admisi/Kemahasiswaan UMY');
+        return;
+      }
+      if (getStudentLoan(student.id) || state.activeLoans.some(l => l.nim === student.nim)) {
+        showToast('Kembalikan unit aktif terlebih dahulu sebelum meminjam kembali');
+        return;
+      }
+      const stationId = state.scannedStationId;
+      if (!stationId) {
+        showToast('Pindai QR pos terlebih dahulu untuk mendeteksi lokasi');
+        return;
+      }
+      const bike = state.bikes.find(b => b.id === state.selectedBikeId && b.stationId === stationId);
+      if (!bike || bike.status !== 'Siap Pakai') {
+        showToast('Pilih nomor unit berstatus Siap Pakai terlebih dahulu');
+        return;
+      }
+      if (!state.safetyChecked) {
+        showToast('Centang konfirmasi pemeriksaan rem sebelum meminjam');
+        return;
+      }
+
+      const usedToken = state.scannedToken || (state.qrTokens[stationId] || state.qrTokens['pos-f']).token;
+      const isRfidUsed = usedToken.startsWith('RFID-');
+
+      bike.status = 'Dipinjam';
+      bike.lockState = 'Terbuka';
+      getStation(stationId).trips += 1;
+
+      state.activeLoans.unshift({
+        id: `TRX-${Math.floor(110 + Math.random() * 880)}`,
+        studentId: student.id,
+        studentName: student.name,
+        nim: student.nim,
+        email: student.email,
+        bikeId: bike.id,
+        fromStation: stationId,
+        toStation: null,
+        startedAt: formatTime(),
+        status: 'Sedang Dipinjam',
+        borrowMethod: isRfidUsed ? 'Tap KTM (RFID)' : 'QR Dinamis Pos',
+        returnMode: null,
+        watermark: null,
+        tokenUsed: usedToken
+      });
+
+      if (!isRfidUsed) {
+        rotateStationQr(stationId, 'consumed');
+        state.qrSecondsLeft = 30;
+      }
+      state.safetyChecked = false;
+      state.cameraPreviewCaptured = false;
+      state.qrScannerOpen = false;
+      state.scannedStationId = null;
+      state.scannedToken = null;
+
+      showToast(
+        isRfidUsed
+          ? `Kunci solenoid terbuka via Tap KTM. Unit ${bike.id} aktif`
+          : `Unit ${bike.id} aktif dari ${shortStationName(getStation(stationId))}`
+      );
+      renderAll();
+    }
+
+    function handleReturnWithOfficer(targetStationId = state.activeStationId, method = 'qr') {
+      const student = getCurrentStudent();
+      const loan = getStudentLoan(student.id);
+      if (!loan) return;
+
+      const useRfid = state.phase === 'iot' && method === 'rfid';
+      const target = getStation(targetStationId);
+      const bike = state.bikes.find(b => b.id === loan.bikeId);
+      if (bike) {
+        bike.stationId = target.id;
+        bike.status = 'Siap Pakai';
+        bike.lockState = state.phase === 'iot' ? 'Terkunci 12V' : 'Terkunci';
+      }
+
+      const returnToken = useRfid
+        ? `RFID-${loan.nim.slice(-4)}`
+        : ((state.qrTokens[target.id] || state.qrTokens['pos-f']).token);
+      const returnMethod = useRfid ? 'Dok IoT (KTM)' : 'QR Dinamis Pos';
+
+      state.history.unshift({
+        id: loan.id,
+        studentId: loan.studentId,
+        studentName: loan.studentName,
+        nim: loan.nim,
+        email: loan.email || getCurrentStudent().email,
+        bikeId: loan.bikeId,
+        fromStation: loan.fromStation,
+        toStation: target.id,
+        route: `${shortStationName(getStation(loan.fromStation))} → ${shortStationName(target)}`,
+        startedAt: loan.startedAt,
+        returnedAt: formatTime(),
+        duration: formatDuration(loan.startedAt),
+        borrowMethod: loan.borrowMethod || 'QR Dinamis Pos',
+        returnMethod,
+        tokenUsed: `${loan.tokenUsed} / ${returnToken}`,
+        verifiedBy: useRfid ? 'Sensor Solenoid IoT' : `Petugas ${target.name.split('—')[0].trim()}`,
+        note: useRfid ? 'Terkunci otomatis di dok IoT' : 'Unit dikembalikan langsung dan dikunci di rak',
+        result: 'Selesai'
+      });
+
+      state.activeLoans = state.activeLoans.filter(l => l.id !== loan.id);
+      state.qrScannerOpen = false;
+      state.unattendedReturnOpen = false;
+      state.cameraPreviewCaptured = false;
+      if (!useRfid) {
+        rotateStationQr(target.id in state.qrTokens ? target.id : 'pos-f', 'consumed');
+        state.qrSecondsLeft = 30;
+      }
+      showToast(`Unit ${loan.bikeId} dikembalikan di ${shortStationName(target)}`);
+      renderAll();
+    }
+
+    function handleCaptureLivePhoto() {
+      state.cameraPreviewCaptured = true;
+      showToast('Foto parkir diambil dari kamera langsung');
+      renderAll();
+    }
+
+    function handleSubmitPendingPhotoReturn() {
+      const student = getCurrentStudent();
+      const loan = getStudentLoan(student.id);
+      if (!loan || !state.cameraPreviewCaptured) return;
+
+      const target = getStation(state.activeStationId);
+      const posCode = STATION_PREFIX[target.id] || 'P1';
+      loan.toStation = target.id;
+      loan.status = 'Menunggu Verifikasi Fisik';
+      loan.returnMode = 'Kamera Langsung';
+      loan.watermark = `2026-12-18 ${formatTime()} | ${posCode} | UNIT ${loan.bikeId} | NIM ${loan.nim}`;
+      state.cameraPreviewCaptured = false;
+      state.qrScannerOpen = false;
+      state.unattendedReturnOpen = false;
+
+      showToast('Bukti foto terkirim. Menunggu cek fisik petugas pos');
+      renderAll();
+    }
+
+    function handleOfficerVerify(loanId, isValid) {
+      const loan = state.activeLoans.find(l => l.id === loanId);
+      if (!loan) return;
+      const bike = state.bikes.find(b => b.id === loan.bikeId);
+      const target = getStation(loan.toStation || loan.fromStation);
+
+      if (isValid) {
+        if (bike) {
+          bike.stationId = target.id;
+          bike.status = 'Siap Pakai';
+          bike.lockState = 'Terkunci 12V';
+        }
+        state.history.unshift({
+          id: loan.id,
+          studentId: loan.studentId,
+          studentName: loan.studentName,
+          nim: loan.nim,
+          email: loan.email || (state.students.find(s => s.id === loan.studentId)?.email || ''),
+          bikeId: loan.bikeId,
+          fromStation: loan.fromStation,
+          toStation: target.id,
+          route: `${shortStationName(getStation(loan.fromStation))} → ${shortStationName(target)}`,
+          startedAt: loan.startedAt,
+          returnedAt: formatTime(),
+          duration: formatDuration(loan.startedAt),
+          borrowMethod: loan.borrowMethod || 'QR Dinamis Pos',
+          returnMethod: 'Verifikasi Foto',
+          tokenUsed: loan.tokenUsed,
+          verifiedBy: `Petugas ${target.name.split('—')[0].trim()}`,
+          note: 'Foto parkir dan fisik unit terverifikasi di rak',
+          result: 'Selesai'
+        });
+        state.activeLoans = state.activeLoans.filter(l => l.id !== loanId);
+        showToast(`Fisik unit ${loan.bikeId} terverifikasi valid`);
+      } else {
+        const student = state.students.find(s => s.id === loan.studentId);
+        if (student) student.status = 'Auto-Suspended';
+        state.history.unshift({
+          id: loan.id,
+          studentId: loan.studentId,
+          studentName: loan.studentName,
+          nim: loan.nim,
+          email: loan.email || (student?.email || ''),
+          bikeId: loan.bikeId,
+          fromStation: loan.fromStation,
+          toStation: target.id,
+          route: `${shortStationName(getStation(loan.fromStation))} → Tidak Sesuai`,
+          startedAt: loan.startedAt,
+          returnedAt: formatTime(),
+          duration: 'Eskalasi',
+          borrowMethod: loan.borrowMethod || 'QR Dinamis Pos',
+          returnMethod: 'Ditolak Petugas',
+          tokenUsed: loan.tokenUsed,
+          verifiedBy: `Petugas ${target.name.split('—')[0].trim()}`,
+          note: 'Sepeda tidak ditemukan di rak; akun ditangguhkan otomatis',
+          result: 'Ditangguhkan'
+        });
+        state.activeLoans = state.activeLoans.filter(l => l.id !== loanId);
+        showToast(`Akun NIM ${loan.nim} ditangguhkan otomatis`);
+      }
+      renderAll();
+    }
+
+    function handleReportDamage(bikeId, issue) {
+      const bike = state.bikes.find(b => b.id === bikeId);
+      if (!bike) return;
+      bike.status = 'Perlu Cek Rem';
+      bike.brake = issue;
+      bike.lockState = 'Dikunci Mekanik';
+      const student = getCurrentStudent();
+      state.damageTickets.unshift({
+        id: `TK-${Math.floor(10 + Math.random() * 89)}`,
+        bikeId: bike.id,
+        stationName: getStation(bike.stationId).name.split('(')[0].trim(),
+        issue,
+        reporter: `${student.name} (${student.nim})`,
+        time: formatTime().slice(0, 5) + ' WIB',
+        status: 'Menunggu Mekanik'
+      });
+      showToast(`Laporan unit ${bike.id} diteruskan ke mekanik`);
+      renderAll();
+    }
+
+    function handleReportDamageFromHistory(historyId) {
+      const h = state.history.find(item => item.id === historyId);
+      if (!h || h.damageReported) return;
+      h.damageReported = true;
+      handleReportDamage(h.bikeId, 'Rem Kurang Pakem (Laporan Pengguna)');
+    }
+
+    function handleRepairTicket(ticketId) {
+      const tk = state.damageTickets.find(t => t.id === ticketId);
+      if (!tk) return;
+      tk.status = 'Selesai';
+      const bike = state.bikes.find(b => b.id === tk.bikeId);
+      if (bike) {
+        bike.status = 'Siap Pakai';
+        bike.brake = 'Layak';
+        bike.lockState = 'Terkunci 12V';
+      }
+      showToast(`Unit ${tk.bikeId} selesai diperbaiki dan siap pakai`);
+      renderAll();
+    }
+
+    function handleRestoreStudent(studentId) {
+      const s = state.students.find(x => x.id === studentId);
+      if (s) {
+        s.status = 'Aktif';
+        showToast(`Akun ${s.name} dipulihkan`);
+        renderAll();
+      }
+    }
+
+    function renderManualTokenSectionHtml() {
+      return `
+        <div class="card-divider">
+          <label class="field-label" for="manualTokenInput">Kamera tidak bisa dipakai? Isi token QR</label>
+          <div class="manual-token-row">
+            <input
+              id="manualTokenInput"
+              class="token-input mono"
+              type="text"
+              inputmode="text"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              maxlength="7"
+              placeholder="P1-84K9"
+              value="${state.manualTokenInput || ''}"
+              oninput="handleManualTokenInput(this)"
+              onkeydown="if(event.key==='Enter')handleSubmitManualToken()"
+            />
+            <button type="button" class="btn btn-secondary btn-sm" style="height:36px;" onclick="handleSubmitManualToken()">Pakai</button>
+          </div>
+          <p class="card-desc" style="margin-top:6px;">Ketik huruf dan angka saja, huruf kapital dan tanda - terisi otomatis</p>
+        </div>
+      `;
+    }
+
+    // --- Renderers ---
+    function renderStudentAppHtml() {
+      const student = getCurrentStudent();
+      const loan = getStudentLoan(student.id);
+      const visibleStations = getVisibleStations();
+      if (!visibleStations.some(s => s.id === state.activeStationId)) {
+        state.activeStationId = visibleStations[0].id;
+      }
+      if (!visibleStations.some(s => s.id === state.returnTargetStationId)) {
+        state.returnTargetStationId = (visibleStations[1] || visibleStations[0]).id;
+      }
+
+      if (state.loggedOut) {
+        return `
+          <div class="phone-frame">
+            <div class="phone-screen">
+              <div class="phone-notch-bar"><span class="phone-notch"></span></div>
+              <div class="phone-header">
+                <div class="phone-header-row">
+                  <span class="phone-brand">TapRide UMY</span>
+                </div>
+              </div>
+              <div class="phone-body">
+                <div class="phone-scroll-inner">
+                  <div class="phone-card">
+                    <div class="card-header">
+                      <div>
+                        <h3 class="card-title">Masuk Akun Mahasiswa</h3>
+                        <p class="card-desc">Pilih akun email kampus UMY untuk meminjam sepeda</p>
+                      </div>
+                    </div>
+                    <div class="list-stack">
+                      ${state.students.map(s => `
+                        <button type="button" class="account-option" style="border-color: var(--border-hairline); background: var(--bg-subtle);" onclick="handleStudentLogin('${s.id}')">
+                          <div class="account-option-info">
+                            <div class="account-option-name">${s.name}</div>
+                            <div class="account-option-meta mono">${s.email}</div>
+                          </div>
+                          <span class="badge ${s.status === 'Aktif' ? 'badge-positive' : 'badge-negative'}">${s.status === 'Aktif' ? 'Masuk' : 'Ditangguhkan'}</span>
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const targetStationId = state.scannedStationId || state.activeStationId;
+      const stationBikes = state.bikes.filter(b => b.stationId === targetStationId);
+      if (!stationBikes.some(b => b.id === state.selectedBikeId && b.status === 'Siap Pakai')) {
+        const firstReady = stationBikes.find(b => b.status === 'Siap Pakai');
+        state.selectedBikeId = firstReady ? firstReady.id : '';
+      }
+      const activeToken = (state.qrTokens[state.activeStationId] || state.qrTokens['pos-f']).token;
+
+      let bodyContent = '';
+
+      if (student.status === 'Auto-Suspended') {
+        bodyContent += `
+          <div class="alert-banner alert-negative">
+            <strong>Akun ditangguhkan</strong><br/>
+            Verifikasi fisik pengembalian sebelumnya tidak sesuai. Log NIM <span class="mono">${student.nim}</span> diteruskan ke Kemahasiswaan UMY.
+          </div>
+        `;
+      }
+
+      if (state.studentTab === 'borrow') {
+        if (!loan) {
+          if (state.scannedStationId) {
+            const detectedStation = getStation(state.scannedStationId);
+            const readyBikes = stationBikes.filter(b => b.status === 'Siap Pakai');
+            bodyContent += `
+              <div class="phone-card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">${shortStationName(detectedStation)}</h3>
+                    <p class="card-desc">Pos terdeteksi · <span class="mono">${state.scannedToken}</span></p>
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="handleOpenQrCamera()">Scan ulang</button>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label">Pilih nomor unit (${readyBikes.length} tersedia)</label>
+                  ${readyBikes.length === 0
+                    ? `<p class="muted" style="margin:0;">Tidak ada unit siap pakai di pos ini saat ini</p>`
+                    : `<div class="bike-grid">
+                        ${readyBikes.map(b => {
+                          const cls = state.selectedBikeId === b.id ? 'selected' : 'ready';
+                          return `<button type="button" class="bike-chip ${cls}" onclick="state.selectedBikeId='${b.id}'; renderAll();">${b.id}</button>`;
+                        }).join('')}
+                      </div>`}
+                </div>
+
+                <label class="safety-box">
+                  <input type="checkbox" ${state.safetyChecked ? 'checked' : ''} onchange="state.safetyChecked=this.checked; renderAll();" />
+                  <span>Rem depan &amp; belakang berfungsi baik, dan bersedia mengembalikan unit ke pos resmi UMY</span>
+                </label>
+
+                <button class="btn btn-primary btn-block" ${student.status === 'Auto-Suspended' || readyBikes.length === 0 ? 'disabled' : ''} onclick="handleBorrowBike()">
+                  ${icon(state.scannedToken && state.scannedToken.startsWith('RFID-') ? 'lock' : 'check')}
+                  <span>Pinjam Unit ${state.selectedBikeId || ''}</span>
+                </button>
+              </div>
+            `;
+          } else if (state.qrScannerOpen) {
+            bodyContent += `
+              <div class="phone-card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Kamera Scan QR</h3>
+                    <p class="card-desc">Lokasi pos otomatis terdeteksi setelah QR terbaca</p>
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="state.qrScannerOpen=false; renderAll();">Batal</button>
+                </div>
+
+                <div class="qr-scanner-stage" role="button" tabindex="0" onclick="handleCompleteQrScan('qr')" onkeydown="if(event.key==='Enter'||event.key===' ')handleCompleteQrScan('qr')">
+                  <div class="qr-scanner-view">
+                    <div class="qr-reticle" aria-hidden="true">
+                      <svg viewBox="0 0 104 104" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M4 24V10a6 6 0 0 1 6-6h14"></path>
+                        <path d="M80 4h14a6 6 0 0 1 6 6v14"></path>
+                        <path d="M100 80v14a6 6 0 0 1-6 6H80"></path>
+                        <path d="M24 100H10a6 6 0 0 1-6-6V80"></path>
+                      </svg>
+                    </div>
+                    <div class="qr-scanner-hint">Arahkan kamera ke kode QR pada layar pos</div>
+                  </div>
+                  <div class="watermark-bar">
+                    <span>Kamera aktif</span>
+                    <span class="mono" data-qr-seconds>${state.qrSecondsLeft} dtk</span>
+                  </div>
+                </div>
+
+                <button type="button" class="btn btn-primary btn-block" onclick="handleCompleteQrScan('qr')">
+                  ${icon('scan')}
+                  <span>Pindai QR Pos (${activeToken})</span>
+                </button>
+
+                ${renderManualTokenSectionHtml()}
+
+                ${state.phase === 'iot' ? `
+                  <div class="card-divider">
+                    <button type="button" class="btn btn-secondary btn-block btn-sm" onclick="handleCompleteQrScan('rfid')">
+                      ${icon('radio')}
+                      <span>Atau Tap KTM Smart-Lock</span>
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          } else {
+            bodyContent += `
+              <div class="phone-card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Pinjam Sepeda</h3>
+                    <p class="card-desc">${state.phase === 'iot' ? 'Pindai QR pos atau sentuhkan KTM ke dok Smart-Lock untuk mendeteksi lokasi' : 'Buka kamera untuk memindai QR pos. Lokasi otomatis terdeteksi setelah scan'}</p>
+                  </div>
+                  <span class="badge badge-accent mono">${state.phase === 'iot' ? 'IoT + QR' : 'QR'}</span>
+                </div>
+
+                <button type="button" class="btn btn-primary btn-block" ${student.status === 'Auto-Suspended' ? 'disabled' : ''} onclick="handleOpenQrCamera()">
+                  ${icon('camera')}
+                  <span>Buka Kamera Scan QR</span>
+                </button>
+
+                ${state.phase === 'iot' ? `
+                  <div class="card-divider">
+                    <button type="button" class="btn btn-secondary btn-block btn-sm" ${student.status === 'Auto-Suspended' ? 'disabled' : ''} onclick="handleCompleteQrScan('rfid')">
+                      ${icon('radio')}
+                      <span>Tap KTM di Dok Pos</span>
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }
+        } else if (loan.status === 'Sedang Dipinjam') {
+          if (state.qrScannerOpen) {
+            bodyContent += `
+              <div class="phone-card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Scan QR Pengembalian</h3>
+                    <p class="card-desc">Kamera otomatis dalam mode pengembalian unit ${loan.bikeId}</p>
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="state.qrScannerOpen=false; renderAll();">Batal</button>
+                </div>
+
+                <div class="qr-scanner-stage" role="button" tabindex="0" onclick="handleCompleteQrScan('qr')" onkeydown="if(event.key==='Enter'||event.key===' ')handleCompleteQrScan('qr')">
+                  <div class="qr-scanner-view">
+                    <div class="qr-reticle" aria-hidden="true">
+                      <svg viewBox="0 0 104 104" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M4 24V10a6 6 0 0 1 6-6h14"></path>
+                        <path d="M80 4h14a6 6 0 0 1 6 6v14"></path>
+                        <path d="M100 80v14a6 6 0 0 1-6 6H80"></path>
+                        <path d="M24 100H10a6 6 0 0 1-6-6V80"></path>
+                      </svg>
+                    </div>
+                    <div class="qr-scanner-hint">Arahkan kamera ke QR meja petugas pos</div>
+                  </div>
+                  <div class="watermark-bar">
+                    <span>Kamera aktif</span>
+                    <span class="mono" data-qr-seconds>${state.qrSecondsLeft} dtk</span>
+                  </div>
+                </div>
+
+                <button type="button" class="btn btn-primary btn-block" onclick="handleCompleteQrScan('qr')">
+                  ${icon('scan')}
+                  <span>Pindai QR Pos (${activeToken})</span>
+                </button>
+
+                ${renderManualTokenSectionHtml()}
+
+                ${state.phase === 'iot' ? `
+                  <div class="card-divider">
+                    <button type="button" class="btn btn-secondary btn-block btn-sm" onclick="handleCompleteQrScan('rfid')">
+                      ${icon('lock')}
+                      <span>Atau Kunci ke Dok IoT (Tap KTM)</span>
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          } else if (state.unattendedReturnOpen) {
+            bodyContent += `
+              <div class="phone-card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Pengembalian Tanpa Petugas</h3>
+                    <p class="card-desc">Ambil foto parkir unit ${loan.bikeId} di rak pos</p>
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="state.unattendedReturnOpen=false; state.cameraPreviewCaptured=false; renderAll();">Batal</button>
+                </div>
+
+                ${!state.cameraPreviewCaptured ? `
+                  <button type="button" class="btn btn-primary btn-block" onclick="handleCaptureLivePhoto()">
+                    ${icon('camera')}
+                    <span>Buka Kamera Foto Parkir</span>
+                  </button>
+                ` : `
+                  <div class="camera-stage">
+                    <div class="camera-canvas">
+                      <div class="camera-frame-guide">
+                        Unit <strong>${loan.bikeId}</strong> terparkir di rak ${shortStationName(getStation(state.activeStationId))}
+                      </div>
+                    </div>
+                    <div class="watermark-bar">
+                      <span>2026-12-18 ${formatTime()}</span>
+                      <span>UNIT ${loan.bikeId} · ${loan.nim}</span>
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-block" onclick="handleSubmitPendingPhotoReturn()">
+                    ${icon('check')}
+                    <span>Kirim Bukti Parkir</span>
+                  </button>
+                `}
+              </div>
+            `;
+          } else {
+            bodyContent += `
+              <div class="phone-card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Unit ${loan.bikeId}</h3>
+                    <p class="card-desc">Dari ${shortStationName(getStation(loan.fromStation))} · ${loan.startedAt}</p>
+                  </div>
+                  <span class="badge badge-positive"><span class="dot"></span>Dipinjam</span>
+                </div>
+
+                <button type="button" class="btn btn-primary btn-block" onclick="state.qrScannerOpen=true; state.unattendedReturnOpen=false; renderAll();">
+                  ${icon('camera')}
+                  <span>Scan QR Pos untuk Kembalikan</span>
+                </button>
+
+                ${state.phase === 'iot' ? `
+                  <div class="card-divider">
+                    <button type="button" class="btn btn-secondary btn-block btn-sm" onclick="handleReturnWithOfficer(state.activeStationId, 'rfid')">
+                      ${icon('lock')}
+                      <span>Kunci ke Dok IoT (Tap KTM)</span>
+                    </button>
+                  </div>
+                ` : ''}
+
+                <div class="card-divider">
+                  <button type="button" class="btn btn-secondary btn-block btn-sm" onclick="state.unattendedReturnOpen=true; renderAll();">
+                    ${icon('camera')}
+                    <span>Pos tanpa petugas? Kembalikan via foto</span>
+                  </button>
+                </div>
+              </div>
+            `;
+          }
+        } else {
+          bodyContent += `
+            <div class="phone-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Menunggu cek fisik</h3>
+                  <p class="card-desc">Unit ${loan.bikeId} · ${shortStationName(getStation(loan.toStation || loan.fromStation))}</p>
+                </div>
+                <span class="badge badge-warning"><span class="dot"></span>Pending</span>
+              </div>
+              <p style="font-size:13px; color:var(--ink-secondary); margin:0 0 12px;">
+                Foto bukti parkir telah terkirim. Selesaikan verifikasi fisik di pos sebelum meminjam unit lain
+              </p>
+              <div class="proof-thumb">${loan.watermark}</div>
+              <p class="muted" style="margin:0; font-size:12px;">
+                Konfirmasi atau penolakan dilakukan dari panel Petugas Pos
+              </p>
+            </div>
+          `;
+        }
+      } else if (state.studentTab === 'stock') {
+        const activeIds = new Set(visibleStations.map(s => s.id));
+        const activeStations = state.stations.filter(s => activeIds.has(s.id));
+        const inactiveStations = state.stations.filter(s => !activeIds.has(s.id));
+
+        const getReadyCount = (s) => {
+          const readyUnits = state.bikes.filter(b => b.stationId === s.id && b.status === 'Siap Pakai');
+          return s.id === 'pos-f' || s.id === 'pos-p'
+            ? readyUnits.length + 14
+            : s.totalFleet - 3;
+        };
+
+        const totalReady = activeStations.reduce((sum, s) => sum + getReadyCount(s), 0);
+
+        bodyContent += `
+          <div class="phone-card">
+            <div class="card-header" style="margin-bottom:12px;">
+              <div>
+                <h3 class="card-title">Cek Sepeda</h3>
+                <p class="card-desc">Jumlah unit yang tersedia dan siap dipinjam</p>
+              </div>
+              <span class="badge badge-neutral tabular">${activeStations.length} pos aktif</span>
+            </div>
+
+            <div class="stock-summary-strip">
+              <div class="stock-metric">
+                <span class="stock-metric-value">${totalReady}</span>
+                <span class="stock-metric-label">Unit siap dipinjam</span>
+              </div>
+              <div class="stock-metric">
+                <span class="stock-metric-value">${activeStations.length}</span>
+                <span class="stock-metric-label">Pos aktif</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="stock-section-label">${state.phase === 'pilot' ? 'Pos uji coba aktif' : 'Seluruh pos aktif'}</div>
+
+          ${activeStations.map(s => {
+            const readyCount = getReadyCount(s);
+            const pct = Math.min(100, Math.round((readyCount / s.totalFleet) * 100));
+            return `
+              <div class="stock-station-card">
+                <div class="stock-station-top">
+                  <div>
+                    <span class="stock-station-code">${STATION_PREFIX[s.id] || 'P1'}</span>
+                    <div class="stock-station-name">${shortStationName(s)}</div>
+                  </div>
+                  <span class="badge badge-accent tabular">${readyCount} siap dipinjam</span>
+                </div>
+                <div class="stock-bar-track">
+                  <div class="stock-bar-fill" style="width:${pct}%;"></div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+
+          ${inactiveStations.length > 0 ? `
+            <div class="stock-section-label">Pos lainnya (opsi ekspansi)</div>
+            ${inactiveStations.map(s => `
+              <div class="stock-station-card inactive">
+                <div class="stock-station-top">
+                  <div>
+                    <span class="stock-station-code">${STATION_PREFIX[s.id] || 'P1'}</span>
+                    <div class="stock-station-name">${shortStationName(s)}</div>
+                  </div>
+                  <span class="badge badge-neutral">Belum aktif</span>
+                </div>
+                <div class="stock-station-meta">
+                  <span>Menunggu evaluasi KPI</span>
+                </div>
+              </div>
+            `).join('')}
+          ` : ''}
+        `;
+      } else {
+        const studentHistory = state.history.filter(h => h.studentId === student.id);
+        const shortTime = (t) => (t && t.length >= 5 ? `${t.slice(0, 5)} WIB` : (t || '-'));
+        bodyContent += `
+          <div class="phone-card">
+            <div class="card-header" style="margin-bottom:0;">
+              <div>
+                <h3 class="card-title">Riwayat Perjalanan</h3>
+                <p class="card-desc">Ketuk transaksi untuk melihat rincian</p>
+              </div>
+              <span class="badge badge-neutral tabular">${studentHistory.length} transaksi</span>
+            </div>
+          </div>
+          ${studentHistory.length === 0
+            ? `<div class="phone-card"><p class="muted" style="margin:0;">Belum ada riwayat perjalanan</p></div>`
+            : studentHistory.map(h => {
+              const isOpen = !!state.expandedHistoryIds[h.id];
+              return `
+                <div class="history-detail-card">
+                  <button type="button" class="history-toggle-btn" onclick="toggleStudentHistory('${h.id}')" aria-expanded="${isOpen}">
+                    <div class="history-toggle-left">
+                      <div class="history-route">${h.route}</div>
+                      <div class="history-summary-meta">
+                        <span class="mono">${h.bikeId}</span> · ${shortTime(h.returnedAt)} · ${h.duration}
+                      </div>
+                    </div>
+                    <div class="history-toggle-right">
+                      <span class="badge ${h.result === 'Selesai' ? 'badge-positive' : 'badge-negative'}">${h.result}</span>
+                      <span class="history-chevron">${icon('chevronDown')}</span>
+                    </div>
+                  </button>
+                  ${isOpen ? `
+                    <div class="history-meta-grid">
+                      <div class="history-meta-item">
+                        <span class="history-meta-label">Kode Transaksi</span>
+                        <span class="history-meta-value mono">${h.id}</span>
+                      </div>
+                      <div class="history-meta-item">
+                        <span class="history-meta-label">Unit Sepeda</span>
+                        <span class="history-meta-value mono">${h.bikeId}</span>
+                      </div>
+                      <div class="history-meta-item">
+                        <span class="history-meta-label">Waktu Pinjam</span>
+                        <span class="history-meta-value mono">${h.startedAt || '-'}</span>
+                      </div>
+                      <div class="history-meta-item">
+                        <span class="history-meta-label">Waktu Kembali</span>
+                        <span class="history-meta-value mono">${h.returnedAt || '-'}</span>
+                      </div>
+                      <div class="history-meta-item">
+                        <span class="history-meta-label">Durasi</span>
+                        <span class="history-meta-value tabular">${h.duration}</span>
+                      </div>
+                      <div class="history-meta-item">
+                        <span class="history-meta-label">Metode</span>
+                        <span class="history-meta-value">${h.returnMethod}</span>
+                      </div>
+                      <div class="history-meta-item full">
+                        <span class="history-meta-label">Token Terpakai</span>
+                        <span class="history-meta-value mono">${h.tokenUsed || '-'}</span>
+                      </div>
+                      <div class="history-meta-item full">
+                        <span class="history-meta-label">Verifikasi</span>
+                        <span class="history-meta-value">${h.verifiedBy || '-'}</span>
+                      </div>
+                    </div>
+                    ${h.note ? `<div class="history-note">${h.note}</div>` : ''}
+                    ${h.damageReported
+                      ? `<div class="lock-notice" style="margin-bottom:0;">${icon('check')}<span>Kendala unit telah dilaporkan ke mekanik</span></div>`
+                      : `<button type="button" class="btn btn-ghost-danger btn-block btn-sm" onclick="handleReportDamageFromHistory('${h.id}')">
+                          ${icon('wrench')}
+                          <span>Laporkan Kendala Rem / Unit</span>
+                        </button>`}
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+        `;
+      }
+
+      const centerLabel = loan
+        ? (loan.status === 'Sedang Dipinjam' ? 'Kembali' : 'Status')
+        : 'Scan QR';
+      const centerIcon = 'scan';
+
+      return `
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="phone-notch-bar"><span class="phone-notch"></span></div>
+            <div class="phone-header">
+              <div class="phone-header-row">
+                <span class="phone-brand">TapRide UMY</span>
+                <div class="phone-header-actions">
+                  <button type="button" class="header-account-btn" onclick="state.accountMenuOpen=!state.accountMenuOpen; renderAll();" aria-expanded="${state.accountMenuOpen}" aria-label="Pilih akun mahasiswa">
+                    <span class="account-status-dot ${student.status === 'Aktif' ? 'active' : 'suspended'}" aria-hidden="true"></span>
+                    <span class="header-account-name">${student.name.split(' ')[0]}</span>
+                    ${icon('user')}
+                  </button>
+                  <button type="button" class="header-logout-btn" onclick="handleStudentLogout()" title="Keluar akun" aria-label="Keluar akun">
+                    ${icon('logOut')}
+                  </button>
+                </div>
+              </div>
+              ${state.accountMenuOpen ? `
+                <div class="account-popover" role="menu">
+                  <div class="account-popover-title">Akun mahasiswa</div>
+                  ${state.students.map(s => `
+                    <button type="button" class="account-option ${s.id === state.activeStudentId ? 'active' : ''}" role="menuitem" onclick="switchStudentAccount('${s.id}')">
+                      <div class="account-option-info">
+                        <div class="account-option-name">${s.name}</div>
+                        <div class="account-option-meta mono">${s.email}</div>
+                      </div>
+                      <span class="badge ${s.status === 'Aktif' ? 'badge-positive' : 'badge-negative'}">${s.status === 'Aktif' ? 'Aktif' : 'Ditangguhkan'}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="phone-body">
+              <div class="phone-scroll-inner">
+                ${bodyContent}
+              </div>
+            </div>
+
+            <nav class="phone-bottom-nav" aria-label="Navigasi aplikasi mahasiswa">
+              <button type="button" class="bottom-nav-item ${state.studentTab === 'stock' ? 'active' : ''}" onclick="state.studentTab='stock'; renderAll();">
+                <span class="bottom-nav-icon">${icon('bike')}</span>
+                <span>Cek Sepeda</span>
+              </button>
+              <button type="button" class="bottom-nav-center ${state.studentTab === 'borrow' ? 'active' : ''}" onclick="handleCenterNavTap()">
+                <span class="bottom-nav-fab">${icon(centerIcon)}</span>
+                <span>${centerLabel}</span>
+              </button>
+              <button type="button" class="bottom-nav-item ${state.studentTab === 'history' ? 'active' : ''}" onclick="state.studentTab='history'; renderAll();">
+                <span class="bottom-nav-icon">${icon('receipt')}</span>
+                <span>Riwayat</span>
+              </button>
+            </nav>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOfficerDashboardHtml() {
+      const visibleStations = getVisibleStations();
+      if (!visibleStations.some(s => s.id === state.activeStationId)) {
+        state.activeStationId = visibleStations[0].id;
+      }
+      const station = getStation(state.activeStationId);
+      const tokenObj = state.qrTokens[state.activeStationId] || state.qrTokens['pos-f'];
+      const pendingLoans = state.activeLoans.filter(l => l.status === 'Menunggu Verifikasi Fisik');
+      const activeLoans = state.activeLoans.filter(l => l.status === 'Sedang Dipinjam');
+
+      let officerBody = '';
+      if (state.officerTab === 'qr') {
+        officerBody = `
+          <div class="card">
+            <div class="qr-single-wrap">
+              <div class="qr-box">
+                <div class="qr-box-head">
+                  ${icon('qr')}
+                  <span>QR Dinamis Pos (Pinjam &amp; Kembali)</span>
+                </div>
+                <div class="qr-svg-wrap">${generateQrSvg(tokenObj.token, '#0a462c')}</div>
+                <div class="token-pill">${tokenObj.token}</div>
+                <div class="countdown-track">
+                  <div class="countdown-fill ${state.qrSecondsLeft <= 7 ? 'low' : ''}" data-qr-fill style="transform:scaleX(${state.qrSecondsLeft / 30})"></div>
+                </div>
+                <p class="qr-meta">
+                  Berganti dalam <strong class="tabular" data-qr-seconds>${state.qrSecondsLeft} dtk</strong> · ${tokenObj.usedCount}x dipakai · Berlaku untuk peminjaman dan pengembalian
+                </p>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.officerTab === 'verify') {
+        officerBody = `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Antrean verifikasi fisik</h3>
+                <p class="card-desc">Periksa keberadaan sepeda di rak sebelum menutup pengembalian mode tanpa petugas</p>
+              </div>
+              <span class="badge ${pendingLoans.length ? 'badge-warning' : 'badge-neutral'} tabular">${pendingLoans.length} menunggu</span>
+            </div>
+
+            ${pendingLoans.length === 0
+              ? `<p class="muted" style="margin:0;">Tidak ada pengembalian yang menunggu verifikasi fisik</p>`
+              : pendingLoans.map(l => `
+                <div class="pending-item">
+                  <div class="pending-top">
+                    <div>
+                      <strong>${l.studentName}</strong>
+                      <span class="mono muted">(${l.nim})</span>
+                      · Unit <strong class="mono">${l.bikeId}</strong>
+                    </div>
+                    <span class="badge badge-warning">Pending fisik</span>
+                  </div>
+                  <div class="proof-thumb">
+                    ${l.watermark}
+                  </div>
+                  <div class="flex-gap">
+                    <button class="btn btn-primary btn-sm" onclick="handleOfficerVerify('${l.id}', true)">
+                      ${icon('check')}
+                      <span>Konfirmasi Fisik Valid</span>
+                    </button>
+                    <button class="btn btn-ghost-danger btn-sm" onclick="handleOfficerVerify('${l.id}', false)">
+                      ${icon('alert')}
+                      <span>Tolak &amp; Tangguhkan Akun</span>
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+          </div>
+        `;
+      } else if (state.officerTab === 'active') {
+        officerBody = `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Peminjaman aktif</h3>
+                <p class="card-desc">Unit yang sedang digunakan di lapangan</p>
+              </div>
+              <span class="badge badge-neutral tabular">${activeLoans.length} aktif</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Peminjam</th>
+                    <th>Unit</th>
+                    <th>Pos Asal</th>
+                    <th>Mulai</th>
+                    <th>Token</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${activeLoans.length === 0
+                    ? `<tr><td colspan="7" class="muted">Belum ada peminjaman aktif</td></tr>`
+                    : activeLoans.map(l => `
+                      <tr>
+                        <td class="mono">${l.id}</td>
+                        <td>
+                          <div style="font-weight:500;">${l.studentName}</div>
+                          <div class="mono muted" style="font-size:12px;">${l.nim}</div>
+                        </td>
+                        <td class="mono" style="font-weight:600;">${l.bikeId}</td>
+                        <td>${shortStationName(getStation(l.fromStation))}</td>
+                        <td class="mono">${l.startedAt}</td>
+                        <td class="mono">${l.tokenUsed}</td>
+                        <td><span class="badge badge-positive"><span class="dot"></span>Dipinjam</span></td>
+                      </tr>
+                    `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else {
+        officerBody = `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Riwayat transaksi pos</h3>
+                <p class="card-desc">Catatan peminjaman selesai dan pengembalian yang telah diverifikasi</p>
+              </div>
+              <span class="badge badge-neutral tabular">${state.history.length} tercatat</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Peminjam</th>
+                    <th>Unit</th>
+                    <th>Rute</th>
+                    <th>Waktu &amp; Durasi</th>
+                    <th>Metode &amp; Token</th>
+                    <th>Verifikasi &amp; Catatan</th>
+                    <th>Hasil</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${state.history.length === 0
+                    ? `<tr><td colspan="8" class="muted">Belum ada riwayat transaksi</td></tr>`
+                    : state.history.map(h => `
+                      <tr>
+                        <td class="mono" style="font-weight:600;">${h.id}</td>
+                        <td>
+                          <div style="font-weight:500;">${h.studentName}</div>
+                          <div class="mono muted" style="font-size:12px;">${h.nim}</div>
+                          <div class="muted" style="font-size:12px;">${h.email || ''}</div>
+                        </td>
+                        <td class="mono" style="font-weight:600;">${h.bikeId}</td>
+                        <td>${h.route}</td>
+                        <td>
+                          <div class="mono" style="font-size:12px;">${h.startedAt || '-'} → ${h.returnedAt || '-'}</div>
+                          <div class="muted" style="font-size:12px;">Durasi: ${h.duration}</div>
+                        </td>
+                        <td>
+                          <div>${h.borrowMethod || 'QR Dinamis Pos'} / ${h.returnMethod}</div>
+                          <div class="mono muted" style="font-size:12px;">${h.tokenUsed || '-'}</div>
+                        </td>
+                        <td>
+                          <div style="font-weight:500;">${h.verifiedBy || '-'}</div>
+                          <div class="muted" style="font-size:12px;">${h.note || '-'}</div>
+                        </td>
+                        <td><span class="badge ${h.result === 'Selesai' ? 'badge-positive' : 'badge-negative'}">${h.result}</span></td>
+                      </tr>
+                    `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Konsol Petugas Pos</h2>
+              <p class="card-desc">${station.officers} · Sinkron dengan server kampus</p>
+            </div>
+            <div class="flex-gap">
+              <select class="select select-compact" aria-label="Pilih pos petugas" onchange="selectStation(this.value)">
+                ${visibleStations.map(s => `<option value="${s.id}" ${s.id === state.activeStationId ? 'selected' : ''}>${s.name}</option>`).join('')}
+              </select>
+              <span class="badge badge-positive"><span class="dot"></span>Online</span>
+            </div>
+          </div>
+
+          <div class="card-divider" style="margin-top:0; padding-top:12px;">
+            <nav class="subnav-tabs" aria-label="Navigasi petugas pos">
+              <button type="button" class="subnav-tab ${state.officerTab === 'qr' ? 'active' : ''}" onclick="state.officerTab='qr'; renderAll();">QR Pos</button>
+              <button type="button" class="subnav-tab ${state.officerTab === 'verify' ? 'active' : ''}" onclick="state.officerTab='verify'; renderAll();">
+                <span>Verifikasi</span>
+                <span class="subnav-count ${pendingLoans.length ? 'alert' : ''}">${pendingLoans.length}</span>
+              </button>
+              <button type="button" class="subnav-tab ${state.officerTab === 'active' ? 'active' : ''}" onclick="state.officerTab='active'; renderAll();">
+                <span>Peminjaman Aktif</span>
+                <span class="subnav-count">${activeLoans.length}</span>
+              </button>
+              <button type="button" class="subnav-tab ${state.officerTab === 'history' ? 'active' : ''}" onclick="state.officerTab='history'; renderAll();">
+                <span>Riwayat</span>
+                <span class="subnav-count">${state.history.length}</span>
+              </button>
+            </nav>
+          </div>
+        </div>
+
+        ${officerBody}
+      `;
+    }
+
+    function renderAdminHtml() {
+      const totalTrips = state.stations.reduce((acc, s) => acc + s.trips, 0);
+      const openTickets = state.damageTickets.filter(t => t.status !== 'Selesai');
+      const suspendedStudents = state.students.filter(s => s.status === 'Auto-Suspended');
+      const maxTrips = Math.max(...state.stations.map(s => s.trips));
+      const issueCount = openTickets.length + suspendedStudents.length;
+
+      let adminBody = '';
+      if (state.adminTab === 'overview') {
+        adminBody = `
+          <div class="kpi-row">
+            <div class="kpi-card">
+              <div class="kpi-label">Total transaksi</div>
+              <div class="kpi-value">${totalTrips}</div>
+              <div class="kpi-meta">Target bulan 1: 100+ transaksi</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Rata-rata proses</div>
+              <div class="kpi-value">3,8 dtk</div>
+              <div class="kpi-meta">Target waktu: di bawah 5 dtk</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Tiket mekanik</div>
+              <div class="kpi-value">${openTickets.length}</div>
+              <div class="kpi-meta">Perlu pengecekan unit</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Akun ditangguhkan</div>
+              <div class="kpi-value">${suspendedStudents.length}</div>
+              <div class="kpi-meta">Eskalasi ke Kemahasiswaan</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Utilisasi 9 pos kampus</h3>
+                <p class="card-desc">Pantauan trafik per pos sebagai dasar diskusi ekspansi dengan partner</p>
+              </div>
+              <span class="badge badge-neutral">Data UMY</span>
+            </div>
+            ${state.stations.map(s => `
+              <div class="bar-row">
+                <div class="bar-label">
+                  <span class="bar-label-name" style="font-weight:${s.pilot ? '600' : '400'};">${shortStationName(s)}</span>
+                  ${s.pilot ? '<span class="badge badge-accent" style="padding:2px 6px; font-size:11px;">Uji Coba</span>' : ''}
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill ${s.pilot ? 'pilot' : ''}" style="width:${Math.round((s.trips / maxTrips) * 100)}%;"></div>
+                </div>
+                <div class="mono" style="text-align:right; font-weight:500;">${s.trips}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (state.adminTab === 'logs') {
+        adminBody = `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Log peminjaman &amp; transaksi</h3>
+                <p class="card-desc">Pantauan seluruh peminjaman aktif dan riwayat pengembalian lintas 9 pos</p>
+              </div>
+              <span class="badge badge-neutral tabular">${state.activeLoans.length + state.history.length} entri</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Peminjam</th>
+                    <th>Unit</th>
+                    <th>Pos / Rute</th>
+                    <th>Waktu &amp; Durasi</th>
+                    <th>Metode &amp; Token</th>
+                    <th>Verifikasi &amp; Keterangan</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${state.activeLoans.map(l => `
+                    <tr>
+                      <td class="mono" style="font-weight:600;">${l.id}</td>
+                      <td>
+                        <div style="font-weight:500;">${l.studentName}</div>
+                        <div class="mono muted" style="font-size:12px;">${l.nim}</div>
+                        <div class="muted" style="font-size:12px;">${l.email || ''}</div>
+                      </td>
+                      <td class="mono" style="font-weight:600;">${l.bikeId}</td>
+                      <td>${shortStationName(getStation(l.fromStation))}${l.toStation ? ` → ${shortStationName(getStation(l.toStation))}` : ''}</td>
+                      <td>
+                        <div class="mono" style="font-size:12px;">Mulai ${l.startedAt}</div>
+                        <div class="muted" style="font-size:12px;">Sedang berjalan</div>
+                      </td>
+                      <td>
+                        <div>${l.borrowMethod || 'QR Dinamis Pos'}${l.returnMode ? ` / ${l.returnMode}` : ''}</div>
+                        <div class="mono muted" style="font-size:12px;">${l.tokenUsed}</div>
+                      </td>
+                      <td>
+                        <div class="muted" style="font-size:12px;">${l.status === 'Sedang Dipinjam' ? 'Menunggu pengembalian unit' : (l.watermark || 'Menunggu verifikasi fisik')}</div>
+                      </td>
+                      <td><span class="badge ${l.status === 'Sedang Dipinjam' ? 'badge-positive' : 'badge-warning'}"><span class="dot"></span>${l.status === 'Sedang Dipinjam' ? 'Dipinjam' : 'Pending fisik'}</span></td>
+                    </tr>
+                  `).join('')}
+                  ${state.history.map(h => `
+                    <tr>
+                      <td class="mono" style="font-weight:600;">${h.id}</td>
+                      <td>
+                        <div style="font-weight:500;">${h.studentName}</div>
+                        <div class="mono muted" style="font-size:12px;">${h.nim}</div>
+                        <div class="muted" style="font-size:12px;">${h.email || ''}</div>
+                      </td>
+                      <td class="mono" style="font-weight:600;">${h.bikeId}</td>
+                      <td>${h.route}</td>
+                      <td>
+                        <div class="mono" style="font-size:12px;">${h.startedAt || '-'} → ${h.returnedAt || '-'}</div>
+                        <div class="muted" style="font-size:12px;">Durasi: ${h.duration}</div>
+                      </td>
+                      <td>
+                        <div>${h.borrowMethod || 'QR Dinamis Pos'} / ${h.returnMethod}</div>
+                        <div class="mono muted" style="font-size:12px;">${h.tokenUsed || '-'}</div>
+                      </td>
+                      <td>
+                        <div style="font-weight:500;">${h.verifiedBy || '-'}</div>
+                        <div class="muted" style="font-size:12px;">${h.note || '-'}</div>
+                      </td>
+                      <td><span class="badge ${h.result === 'Selesai' ? 'badge-neutral' : 'badge-negative'}">${h.result}</span></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (state.adminTab === 'tickets') {
+        adminBody = `
+          <div class="admin-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Tiket mekanik</h3>
+                  <p class="card-desc">Laporan kendala rem dan ban dari pengguna atau petugas</p>
+                </div>
+                <span class="badge ${openTickets.length ? 'badge-warning' : 'badge-neutral'} tabular">${openTickets.length} terbuka</span>
+              </div>
+              <div class="list-stack">
+                ${state.damageTickets.map(t => `
+                  <div class="list-row" style="align-items:flex-start; flex-direction:column; gap:8px;">
+                    <div style="width:100%; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                      <strong class="mono">${t.bikeId}</strong>
+                      <span class="badge ${t.status === 'Selesai' ? 'badge-positive' : 'badge-negative'}">${t.status}</span>
+                    </div>
+                    <div style="font-size:13px; color:var(--ink-primary);">${t.issue}</div>
+                    <div class="muted" style="font-size:12px;">${t.stationName} · ${t.reporter} (${t.time})</div>
+                    ${t.status !== 'Selesai' ? `
+                      <button class="btn btn-secondary btn-sm" onclick="handleRepairTicket('${t.id}')">
+                        ${icon('check')}
+                        <span>Tandai Selesai Diperbaiki</span>
+                      </button>
+                    ` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Akun ditangguhkan</h3>
+                  <p class="card-desc">Pemulihan akses setelah klarifikasi di Kemahasiswaan</p>
+                </div>
+              </div>
+              ${suspendedStudents.length === 0
+                ? `<p class="muted" style="margin:0;">Tidak ada akun yang sedang ditangguhkan</p>`
+                : `<div class="list-stack">
+                    ${suspendedStudents.map(s => `
+                      <div class="list-row">
+                        <div>
+                          <div class="list-row-title">${s.name}</div>
+                          <div class="list-row-sub mono">NIM ${s.nim}</div>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" onclick="handleRestoreStudent('${s.id}')">Pulihkan</button>
+                      </div>
+                    `).join('')}
+                  </div>`}
+            </div>
+          </div>
+        `;
+      } else {
+        const filteredBikes = state.bikes.filter(b => {
+          const st = getStation(b.stationId);
+          const isInactive = !st.iotEnabled;
+          if (state.iotLocationFilter !== 'all' && b.stationId !== state.iotLocationFilter) {
+            return false;
+          }
+          if (state.iotStatusFilter === 'ready' && (isInactive || b.status !== 'Siap Pakai')) return false;
+          if (state.iotStatusFilter === 'borrowed' && (isInactive || b.status !== 'Dipinjam')) return false;
+          if (state.iotStatusFilter === 'maintenance' && (isInactive || b.status !== 'Perlu Cek Rem')) return false;
+          if (state.iotStatusFilter === 'inactive' && !isInactive) return false;
+          return true;
+        });
+        const hasFilter = state.iotLocationFilter !== 'all' || state.iotStatusFilter !== 'all';
+
+        adminBody = `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Perangkat Smart-Lock IoT</h3>
+                <p class="card-desc">Pemeriksaan modul ESP32, pembaca RFID KTM, dan solenoid 12V</p>
+              </div>
+              <span class="badge badge-accent tabular">${filteredBikes.length} unit</span>
+            </div>
+
+            <div class="filter-bar">
+              <select class="select filter-select" aria-label="Filter pos IoT" onchange="state.iotLocationFilter=this.value; renderAll();">
+                <option value="all" ${state.iotLocationFilter === 'all' ? 'selected' : ''}>Semua Pos</option>
+                ${state.stations.map(s => `<option value="${s.id}" ${state.iotLocationFilter === s.id ? 'selected' : ''}>${s.name}</option>`).join('')}
+              </select>
+
+              <select class="select filter-select" aria-label="Filter status perangkat IoT" onchange="state.iotStatusFilter=this.value; renderAll();">
+                <option value="all" ${state.iotStatusFilter === 'all' ? 'selected' : ''}>Semua Status</option>
+                <option value="ready" ${state.iotStatusFilter === 'ready' ? 'selected' : ''}>Normal (Terkunci)</option>
+                <option value="borrowed" ${state.iotStatusFilter === 'borrowed' ? 'selected' : ''}>Terbuka (Dipinjam)</option>
+                <option value="maintenance" ${state.iotStatusFilter === 'maintenance' ? 'selected' : ''}>Perlu Cek</option>
+                <option value="inactive" ${state.iotStatusFilter === 'inactive' ? 'selected' : ''}>Sedang Tidak Aktif</option>
+              </select>
+
+              ${hasFilter ? `
+                <button type="button" class="btn btn-secondary btn-sm" style="height:36px;" onclick="state.iotLocationFilter='all'; state.iotStatusFilter='all'; renderAll();">Reset</button>
+              ` : ''}
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Unit</th>
+                    <th>Pos</th>
+                    <th>Modul RFID</th>
+                    <th>Solenoid</th>
+                    <th>Status Kunci</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${filteredBikes.length === 0
+                    ? `<tr><td colspan="5" class="muted">Tidak ada unit yang sesuai dengan filter</td></tr>`
+                    : filteredBikes.map(b => {
+                      const st = getStation(b.stationId);
+                      const rfidHtml = !st.iotEnabled
+                        ? `<span class="badge badge-neutral"><span class="dot"></span>Sedang Tidak Aktif</span>`
+                        : (b.status === 'Perlu Cek Rem'
+                          ? `<span class="badge badge-negative"><span class="dot"></span>Perlu Cek</span>`
+                          : `<span class="badge badge-positive"><span class="dot"></span>${b.status === 'Dipinjam' ? '12,0V' : '12,1V'}</span>`);
+                      const solenoidText = !st.iotEnabled
+                        ? 'Tidak Aktif'
+                        : (b.status === 'Perlu Cek Rem' ? 'Dikunci Mekanik' : (b.status === 'Dipinjam' ? 'Terbuka (Aktif)' : 'Normal'));
+                      return `
+                        <tr>
+                          <td class="mono" style="font-weight:600;">${b.id}</td>
+                          <td>${STATION_PREFIX[st.id] || 'P1'} · ${shortStationName(st)}</td>
+                          <td>${rfidHtml}</td>
+                          <td>${solenoidText}</td>
+                          <td>${b.lockState}</td>
+                        </tr>
+                      `;
+                    }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="subnav-bar">
+          <nav class="subnav-tabs" aria-label="Navigasi panel admin">
+            <button type="button" class="subnav-tab ${state.adminTab === 'overview' ? 'active' : ''}" onclick="state.adminTab='overview'; renderAll();">Ringkasan</button>
+            <button type="button" class="subnav-tab ${state.adminTab === 'logs' ? 'active' : ''}" onclick="state.adminTab='logs'; renderAll();">
+              <span>Log Peminjaman</span>
+              <span class="subnav-count">${state.activeLoans.length + state.history.length}</span>
+            </button>
+            <button type="button" class="subnav-tab ${state.adminTab === 'tickets' ? 'active' : ''}" onclick="state.adminTab='tickets'; renderAll();">
+              <span>Tiket &amp; Akun</span>
+              <span class="subnav-count ${issueCount ? 'alert' : ''}">${issueCount}</span>
+            </button>
+            <button type="button" class="subnav-tab ${state.adminTab === 'iot' ? 'active' : ''}" onclick="state.adminTab='iot'; renderAll();">Perangkat IoT</button>
+          </nav>
+        </div>
+
+        ${adminBody}
+      `;
+    }
+
+    function renderContextStrip() {
+      const el = document.getElementById('contextSummary');
+      if (state.phase === 'pilot') {
+        el.innerHTML = `<strong>Tahap 1:</strong> Uji coba software di 2 pos (Gedung F &amp; Perpustakaan). Ekspansi seluruh pos didiskusikan kembali setelah evaluasi KPI dengan partner`;
+      } else {
+        el.innerHTML = `<strong>Tahap 2:</strong> Smart-Lock KTM (RFID &amp; solenoid 12V) dengan fitur Scan QR Code tetap aktif`;
+      }
+    }
+
+    let lastRenderedStudentTab = state.studentTab;
+
+    function rubberBand(delta) {
+      const maxPull = 56;
+      const abs = Math.abs(delta);
+      const damped = maxPull * (abs / (abs + 130));
+      return delta < 0 ? -damped : damped;
+    }
+
+    let activePhoneDrag = null;
+
+    window.addEventListener('pointermove', (e) => {
+      if (!activePhoneDrag) return;
+      const { body, inner, dragStartY, dragStartScroll } = activePhoneDrag;
+      const dy = e.clientY - dragStartY;
+      const nextScroll = dragStartScroll - dy;
+      const maxScroll = Math.max(0, body.scrollHeight - body.clientHeight);
+
+      if (nextScroll < 0) {
+        body.scrollTop = 0;
+        inner.style.transform = `translate3d(0, ${rubberBand(-nextScroll)}px, 0)`;
+      } else if (nextScroll > maxScroll) {
+        body.scrollTop = maxScroll;
+        inner.style.transform = `translate3d(0, ${rubberBand(maxScroll - nextScroll)}px, 0)`;
+      } else {
+        body.scrollTop = nextScroll;
+        inner.style.transform = 'translate3d(0, 0, 0)';
+      }
+    });
+
+    const endActivePhoneDrag = () => {
+      if (!activePhoneDrag) return;
+      const { inner } = activePhoneDrag;
+      activePhoneDrag = null;
+      inner.style.transition = 'transform 380ms cubic-bezier(0.22, 1, 0.36, 1)';
+      inner.style.transform = 'translate3d(0, 0, 0)';
+    };
+    window.addEventListener('pointerup', endActivePhoneDrag);
+    window.addEventListener('pointercancel', endActivePhoneDrag);
+
+    function bindPhoneOverscroll() {
+      const body = document.querySelector('.phone-body');
+      const inner = document.querySelector('.phone-scroll-inner');
+      if (!body || !inner || body.dataset.overscrollBound) return;
+      body.dataset.overscrollBound = '1';
+
+      let wheelPull = 0;
+      let snapTimer = null;
+      let dragStartY = 0;
+      let pullingEdge = false;
+      let pullStartY = 0;
+
+      const snapBack = () => {
+        wheelPull = 0;
+        inner.style.transition = 'transform 380ms cubic-bezier(0.22, 1, 0.36, 1)';
+        inner.style.transform = 'translate3d(0, 0, 0)';
+      };
+
+      body.addEventListener('wheel', (e) => {
+        const atTop = body.scrollTop <= 0;
+        const atBottom = body.scrollTop + body.clientHeight >= body.scrollHeight - 1;
+        const hitsTop = atTop && e.deltaY < 0;
+        const hitsBottom = atBottom && e.deltaY > 0;
+        if (!hitsTop && !hitsBottom) return;
+
+        e.preventDefault();
+        wheelPull = Math.max(-240, Math.min(240, wheelPull - e.deltaY * 0.7));
+        inner.style.transition = 'none';
+        inner.style.transform = `translate3d(0, ${rubberBand(wheelPull)}px, 0)`;
+        clearTimeout(snapTimer);
+        snapTimer = setTimeout(snapBack, 110);
+      }, { passive: false });
+
+      body.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        clearTimeout(snapTimer);
+        inner.style.transition = 'none';
+        dragStartY = e.touches[0].clientY;
+        pullStartY = dragStartY;
+        pullingEdge = false;
+      }, { passive: true });
+
+      body.addEventListener('touchmove', (e) => {
+        if (e.touches.length !== 1) return;
+        const y = e.touches[0].clientY;
+        const dy = y - dragStartY;
+        const atTop = body.scrollTop <= 0;
+        const atBottom = body.scrollTop + body.clientHeight >= body.scrollHeight - 1;
+
+        if ((atTop && dy > 0) || (atBottom && dy < 0)) {
+          if (!pullingEdge) {
+            pullingEdge = true;
+            pullStartY = y;
+          }
+          e.preventDefault();
+          const pullDelta = y - pullStartY;
+          inner.style.transform = `translate3d(0, ${rubberBand(pullDelta)}px, 0)`;
+        } else {
+          pullingEdge = false;
+          inner.style.transform = 'translate3d(0, 0, 0)';
+        }
+      }, { passive: false });
+
+      body.addEventListener('touchend', snapBack, { passive: true });
+      body.addEventListener('touchcancel', snapBack, { passive: true });
+
+      body.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        if (e.target.closest('button, select, input, label, a')) return;
+        clearTimeout(snapTimer);
+        inner.style.transition = 'none';
+        activePhoneDrag = {
+          body,
+          inner,
+          dragStartY: e.clientY,
+          dragStartScroll: body.scrollTop
+        };
+      });
+    }
+
+    function renderAll() {
+      const prevBody = document.querySelector('.phone-body');
+      const savedScroll = prevBody && lastRenderedStudentTab === state.studentTab ? prevBody.scrollTop : 0;
+      const hadManualFocus = document.activeElement && document.activeElement.id === 'manualTokenInput';
+      lastRenderedStudentTab = state.studentTab;
+
+      renderContextStrip();
+      const studentHtml = renderStudentAppHtml();
+      const officerHtml = renderOfficerDashboardHtml();
+
+      document.getElementById('splitStudentMount').innerHTML = state.view === 'split' ? studentHtml : '';
+      document.getElementById('splitOfficerMount').innerHTML = state.view === 'split' ? officerHtml : '';
+      document.getElementById('soloStudentMount').innerHTML = state.view === 'student' ? studentHtml : '';
+      document.getElementById('soloOfficerMount').innerHTML = state.view === 'officer' ? officerHtml : '';
+      document.getElementById('adminMount').innerHTML = state.view === 'admin' ? renderAdminHtml() : '';
+
+      const nextBody = document.querySelector('.phone-body');
+      if (nextBody) {
+        nextBody.scrollTop = savedScroll;
+        bindPhoneOverscroll();
+      }
+      if (hadManualFocus) {
+        const nextInput = document.getElementById('manualTokenInput');
+        if (nextInput) {
+          nextInput.focus();
+          const len = nextInput.value.length;
+          nextInput.setSelectionRange(len, len);
+        }
+      }
+    }
+
+    // Event bindings
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.view = btn.dataset.view;
+        document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.id === `view-${state.view}`));
+        renderAll();
+      });
+    });
+
+    document.getElementById('phaseSelect').addEventListener('change', (e) => {
+      state.phase = e.target.value;
+      state.qrScannerOpen = false;
+      state.scannedStationId = null;
+      state.scannedToken = null;
+      renderAll();
+      showToast(`Beralih ke ${e.target.options[e.target.selectedIndex].text}`);
+    });
+
+    document.getElementById('resetDemoBtn').addEventListener('click', () => {
+      const currentView = state.view;
+      state = createInitialState();
+      state.view = currentView;
+      document.getElementById('phaseSelect').value = 'pilot';
+      renderAll();
+      showToast('Simulasi dikembalikan ke kondisi awal');
+    });
+
+    const rawParams = window.location.search || (window.location.hash ? '?' + window.location.hash.slice(1) : '');
+    const params = new URLSearchParams(rawParams);
+    if (params.get('phase') && ['pilot', 'iot'].includes(params.get('phase'))) {
+      state.phase = params.get('phase');
+      document.getElementById('phaseSelect').value = state.phase;
+    }
+    if (params.get('view') && ['split', 'student', 'officer', 'admin'].includes(params.get('view'))) {
+      state.view = params.get('view');
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.view === state.view));
+      document.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.id === `view-${state.view}`));
+    }
+
+    document.addEventListener('click', (e) => {
+      if (state.accountMenuOpen && !e.target.closest('.phone-header')) {
+        state.accountMenuOpen = false;
+        renderAll();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.accountMenuOpen) {
+        state.accountMenuOpen = false;
+        renderAll();
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

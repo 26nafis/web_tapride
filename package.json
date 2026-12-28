@@ -1,27 +1,31 @@
 {
-  "name": "tapride-umy",
-  "version": "1.0.0",
+  "name": "tapride-umy-demo",
   "private": true,
-  "description": "TapRide UMY — Full-Stack Express + EJS + MySQL (Laragon & Vercel Ready)",
-  "main": "api/index.js",
-  "engines": {
-    "node": ">=20.0.0"
-  },
+  "version": "1.0.0",
+  "license": "MIT",
+  "type": "module",
   "scripts": {
-    "db:seed": "node backend/database/seed.js",
-    "db:reset": "node backend/database/seed.js --reset"
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "demo:lan": "node server/sync-server.mjs"
   },
   "dependencies": {
-    "bcryptjs": "^2.4.3",
-    "cookie-parser": "^1.4.7",
-    "dotenv": "^16.4.7",
-    "ejs": "^3.1.10",
-    "express": "^4.21.2",
-    "jsonwebtoken": "^9.0.2",
     "jsqr": "^1.4.0",
-    "mysql2": "^3.12.0",
+    "lucide-react": "^0.469.0",
     "qrcode": "^1.5.4",
-    "sharp": "^0.33.5",
-    "zod": "^3.24.1"
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7",
+    "vitest": "^2.1.8"
   }
 }

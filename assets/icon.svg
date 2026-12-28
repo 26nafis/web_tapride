@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="TapRide UMY Logo">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#014028"/>
+      <stop offset="100%" stop-color="#0F5C3A"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.76" cy="0.24" r="0.62">
+      <stop offset="0%" stop-color="#1E8A58" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#014028" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Rounded emblem background -->
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#glow)"/>
+  <rect x="22" y="22" width="468" height="468" rx="92" fill="none" stroke="#F7B800" stroke-opacity="0.28" stroke-width="6"/>
+
+  <!-- Gold tap / NFC wave arcs (top-right) -->
+  <g fill="none" stroke="#F7B800" stroke-linecap="round">
+    <path d="M 334 148 A 38 38 0 0 1 372 186" stroke-width="14"/>
+    <path d="M 334 110 A 76 76 0 0 1 410 186" stroke-width="12" stroke-opacity="0.76"/>
+  </g>
+
+  <!-- Geometric white bicycle silhouette -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Rear wheel -->
+    <circle cx="152" cy="318" r="54" stroke="#FFFFFF" stroke-width="22"/>
+    <circle cx="152" cy="318" r="11" fill="#FFFFFF" stroke="none"/>
+
+    <!-- Front wheel -->
+    <circle cx="348" cy="318" r="54" stroke="#FFFFFF" stroke-width="22"/>
+    <rect x="331" y="301" width="34" height="34" rx="8" fill="#F7B800" stroke="none"/>
+
+    <!-- Diamond frame -->
+    <path d="M 152 318 L 234 318 L 306 236 L 204 236 Z" stroke="#FFFFFF" stroke-width="20"/>
+    <path d="M 234 318 L 198 208" stroke="#FFFFFF" stroke-width="18"/>
+    <path d="M 348 318 L 298 204" stroke="#FFFFFF" stroke-width="18"/>
+
+    <!-- Saddle & handlebar -->
+    <path d="M 172 204 L 220 204" stroke="#FFFFFF" stroke-width="18"/>
+    <path d="M 284 198 L 322 198 Q 340 198 340 214" stroke="#FFFFFF" stroke-width="18"/>
+
+    <!-- Pedal hub -->
+    <circle cx="234" cy="318" r="17" fill="#014028" stroke="#F7B800" stroke-width="9"/>
+  </g>
+
+  <!-- Clean gold QR scan brackets framing the front wheel without overlapping -->
+  <g fill="none" stroke="#F7B800" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 282 268 L 282 250 L 300 250"/>
+    <path d="M 396 250 L 414 250 L 414 268"/>
+    <path d="M 414 368 L 414 386 L 396 386"/>
+    <path d="M 300 386 L 282 386 L 282 368"/>
+  </g>
+</svg>
