@@ -1,12 +1,18 @@
 import { useState } from 'react';
-import { Check, Cpu, RotateCcw, ShieldCheck, ShieldOff, UserPlus } from 'lucide-react';
+import { Check, Cpu, Power, RotateCcw, ShieldCheck, ShieldOff, UserPlus } from 'lucide-react';
 import type {
   AdminDashboardProps,
   AdminTab,
   IotStatusFilter,
   TapRideState,
 } from '../types/tapride';
-import { filterIotBikes, getOfficerAccessList, getStation } from '../core/engine';
+import {
+  filterIotBikes,
+  getOfficerAccessList,
+  getStation,
+  getStationReadyDisplayCount,
+  isStationActive,
+} from '../core/engine';
 
 const ADMIN_TABS: ReadonlyArray<{ id: AdminTab; label: string }> = [
   { id: 'overview', label: 'Ringkasan' },
@@ -38,6 +44,7 @@ export function AdminDashboard({
   onGrantOfficerByEmail,
   onRevokeOfficerAccess,
   onUpdateOfficerStation,
+  onToggleStationActive,
 }: AdminDashboardProps) {
   const [locationFilter, setLocationFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<IotStatusFilter>('all');
@@ -62,6 +69,7 @@ export function AdminDashboard({
     (student) => !activeOfficerEmails.has(student.email.toLowerCase()),
   );
   const maxTrips = Math.max(1, ...state.stations.map((station) => station.trips));
+  const activeStationsCount = state.stations.filter((station) => isStationActive(station)).length;
   const issueCount = openTickets.length + suspendedStudents.length;
   const logCount = state.activeLoans.length + state.history.length;
 
@@ -203,6 +211,7 @@ export function AdminDashboard({
                               {state.stations.map((station) => (
                                 <option key={station.id} value={station.id}>
                                   {station.name}
+                                  {isStationActive(station) ? '' : ' (Nonaktif)'}
                                 </option>
                               ))}
                             </select>
@@ -274,9 +283,19 @@ export function AdminDashboard({
                                 {entry.grantedAt ?? '-'}
                               </div>
                             </div>
-                            <span className="badge badge-positive">
+                            <span
+                              className={`badge ${
+                                station && !isStationActive(station)
+                                  ? 'badge-warning'
+                                  : 'badge-positive'
+                              }`}
+                            >
                               <span className="dot" />
-                              {station ? `${station.code} Aktif` : 'Aktif'}
+                              {station
+                                ? isStationActive(station)
+                                  ? `${station.code} Aktif`
+                                  : `${station.code} Nonaktif`
+                                : 'Aktif'}
                             </span>
                           </div>
                           <div className="access-action-row">
@@ -289,6 +308,7 @@ export function AdminDashboard({
                               {state.stations.map((s) => (
                                 <option key={s.id} value={s.id}>
                                   {s.name}
+                                  {isStationActive(s) ? '' : ' (Nonaktif)'}
                                 </option>
                               ))}
                             </select>
@@ -398,6 +418,7 @@ export function AdminDashboard({
                   {state.stations.map((station) => (
                     <option key={station.id} value={station.id}>
                       {station.name}
+                      {isStationActive(station) ? '' : ' (Nonaktif)'}
                     </option>
                   ))}
                 </select>
@@ -523,49 +544,76 @@ export function AdminDashboard({
           <div className="card">
             <div className="card-header">
               <div>
-                <h3 className="card-title">Utilisasi 9 pos kampus</h3>
+                <h3 className="card-title">Kontrol Status &amp; Utilisasi 9 Pos Kampus</h3>
                 <p className="card-desc">
-                  Pantauan trafik per pos sebagai dasar diskusi ekspansi dengan partner
+                  Aktifkan atau nonaktifkan pos secara real-time. Perubahan langsung tersinkron ke
+                  panel Petugas Pos &amp; Mahasiswa.
                 </p>
               </div>
-              <span className="badge badge-neutral">Data UMY</span>
+              <span className="badge badge-positive tabular">
+                {activeStationsCount}/{state.stations.length} pos aktif
+              </span>
             </div>
 
-            {state.stations.map((station) => {
-              const widthPct = Math.min(
-                100,
-                Math.max(0, Math.round((station.trips / maxTrips) * 100)),
-              );
-              return (
-                <div className="bar-row" key={station.id}>
-                  <div className="bar-label">
-                    <span
-                      className="bar-label-name"
-                      style={{ fontWeight: station.pilot ? 600 : 400 }}
-                    >
-                      {station.shortName}
-                    </span>
-                    {station.pilot ? (
-                      <span
-                        className="badge badge-accent"
-                        style={{ padding: '2px 6px', fontSize: 11 }}
+            <div className="station-toggle-list">
+              {state.stations.map((station) => {
+                const stationActive = isStationActive(station);
+                const readyCount = getStationReadyDisplayCount(state, station);
+                const widthPct = Math.min(
+                  100,
+                  Math.max(0, Math.round((station.trips / maxTrips) * 100)),
+                );
+                return (
+                  <div
+                    className={`station-toggle-row${stationActive ? '' : ' inactive'}`}
+                    key={station.id}
+                  >
+                    <div className="station-toggle-info">
+                      <div className="flex-gap" style={{ flexWrap: 'wrap', gap: 6 }}>
+                        <strong style={{ fontSize: 13.5 }}>
+                          {station.code} — {station.shortName}
+                        </strong>
+                        <span
+                          className={`badge ${stationActive ? 'badge-positive' : 'badge-warning'}`}
+                          style={{ padding: '2px 7px', fontSize: 11 }}
+                        >
+                          {stationActive ? 'Aktif' : 'Nonaktif'}
+                        </span>
+                        {station.pilot ? (
+                          <span
+                            className="badge badge-accent"
+                            style={{ padding: '2px 6px', fontSize: 11 }}
+                          >
+                            Uji Coba
+                          </span>
+                        ) : null}
+                      </div>
+                      <div className="muted" style={{ fontSize: 12 }}>
+                        {readyCount} unit siap · {station.trips} perjalanan · {station.officers}
+                      </div>
+                      <div className="station-toggle-bar">
+                        <span
+                          className="station-toggle-bar-fill"
+                          style={{ width: `${widthPct}%` }}
+                        />
+                      </div>
+                    </div>
+                    <div className="station-toggle-actions">
+                      <button
+                        type="button"
+                        className={`btn btn-sm ${
+                          stationActive ? 'btn-ghost-danger' : 'btn-primary'
+                        }`}
+                        onClick={() => onToggleStationActive(station.id, !stationActive)}
                       >
-                        Uji Coba
-                      </span>
-                    ) : null}
+                        <Power className="icon" aria-hidden="true" />
+                        <span>{stationActive ? 'Nonaktifkan' : 'Aktifkan Pos'}</span>
+                      </button>
+                    </div>
                   </div>
-                  <div className="bar-track">
-                    <div
-                      className={`bar-fill${station.pilot ? ' pilot' : ''}`}
-                      style={{ width: `${widthPct}%` }}
-                    />
-                  </div>
-                  <div className="mono" style={{ textAlign: 'right', fontWeight: 500 }}>
-                    {station.trips}
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </>
       ) : null}

@@ -488,10 +488,65 @@ export function updateOfficerStation(
   );
 }
 
+export function isStationActive(station: Station): boolean {
+  return station.active !== false;
+}
+
 export function getVisibleStations(state: TapRideState): Station[] {
-  return state.phase === 'pilot'
-    ? state.stations.filter((station) => station.pilot)
-    : state.stations;
+  return state.stations.filter(
+    (station) =>
+      isStationActive(station) && (state.phase === 'pilot' ? station.pilot : true),
+  );
+}
+
+export function toggleStationActive(
+  state: TapRideState,
+  stationId: string,
+  active?: boolean,
+  now?: Date,
+): ActionResult {
+  const station = state.stations.find((item) => item.id === stationId);
+  if (!station) {
+    return fail(state, 'Pos tidak ditemukan.', 'STATION_NOT_FOUND');
+  }
+
+  const nextActive = typeof active === 'boolean' ? active : !isStationActive(station);
+  const nextStations = state.stations.map((item) =>
+    item.id === stationId ? { ...item, active: nextActive } : item,
+  );
+
+  let { activeStationId, scannedStationId, scannedToken } = state;
+
+  if (!nextActive) {
+    if (scannedStationId === stationId) {
+      scannedStationId = null;
+      scannedToken = null;
+    }
+    if (activeStationId === stationId) {
+      const nextVisibleStations = nextStations.filter(
+        (item) =>
+          isStationActive(item) && (state.phase === 'pilot' ? item.pilot : true),
+      );
+      activeStationId = nextVisibleStations[0]?.id ?? state.activeStationId;
+    }
+  }
+
+  const nextState: TapRideState = {
+    ...state,
+    stations: nextStations,
+    activeStationId,
+    scannedStationId,
+    scannedToken,
+    updatedAt: (now ?? new Date()).getTime(),
+  };
+
+  return succeed(
+    nextState,
+    nextActive
+      ? `Pos ${station.code} (${station.shortName}) diaktifkan.`
+      : `Pos ${station.code} (${station.shortName}) dinonaktifkan.`,
+    nextActive ? 'STATION_ACTIVATED' : 'STATION_DEACTIVATED',
+  );
 }
 
 export function getStation(state: TapRideState, stationId: string): Station {
@@ -677,6 +732,11 @@ export function rotateStationQr(
   consumed = false,
   now?: Date,
 ): TapRideState {
+  const targetStation = state.stations.find((station) => station.id === stationId);
+  if (targetStation && !isStationActive(targetStation)) {
+    return state;
+  }
+
   const stationExists =
     state.stations.some((station) => station.id === stationId) ||
     Object.prototype.hasOwnProperty.call(state.qrTokens, stationId);
@@ -725,6 +785,17 @@ export function validateAndConsumeScan(
     }
 
     const targetId = targetStationId ?? state.activeStationId;
+    const inactiveStation = state.stations.find(
+      (station) => station.id === targetId && !isStationActive(station),
+    );
+    if (inactiveStation) {
+      return fail(
+        state,
+        `Pos ${inactiveStation.shortName} sedang dinonaktifkan oleh Admin.`,
+        'STATION_INACTIVE',
+      );
+    }
+
     matchedStation = visibleStations.find(
       (station) => station.id === targetId && station.iotEnabled,
     );
@@ -745,6 +816,19 @@ export function validateAndConsumeScan(
     );
 
     if (!matchedStation) {
+      const inactiveStation = state.stations.find(
+        (station) =>
+          !isStationActive(station) &&
+          state.qrTokens[station.id]?.token === formattedToken,
+      );
+      if (inactiveStation) {
+        return fail(
+          state,
+          `Pos ${inactiveStation.shortName} sedang dinonaktifkan oleh Admin.`,
+          'STATION_INACTIVE',
+        );
+      }
+
       return fail(state, 'Token QR tidak cocok atau sudah kedaluwarsa.', 'INVALID_TOKEN');
     }
 
@@ -1024,6 +1108,13 @@ export function submitUnattendedPhotoReturn(
   if (!station) {
     return fail(state, 'Pos pengembalian tidak ditemukan.', 'STATION_NOT_FOUND');
   }
+  if (!isStationActive(station)) {
+    return fail(
+      state,
+      `Pos ${station.shortName} sedang dinonaktifkan oleh Admin. Pilih pos aktif lain.`,
+      'STATION_INACTIVE',
+    );
+  }
 
   const nowDate = actionNow ?? new Date();
   const watermark = `${formatDateStamp(nowDate)} | ${station.code} | UNIT ${loan.bikeId} | NIM ${loan.nim}`;
@@ -1263,9 +1354,9 @@ export function setPhase(
   phase: TapRideState['phase'],
   now?: Date,
 ): TapRideState {
-  const visibleStations = phase === 'pilot'
-    ? state.stations.filter((station) => station.pilot)
-    : state.stations;
+  const visibleStations = state.stations.filter(
+    (station) => isStationActive(station) && (phase === 'pilot' ? station.pilot : true),
+  );
   const activeStationId = visibleStations.some(
     (station) => station.id === state.activeStationId,
   )

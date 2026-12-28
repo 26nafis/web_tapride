@@ -638,29 +638,7 @@ export function UnifiedMobileApp({
     }
 
     return (
-      <div className={shellClass} style={{ maxWidth: fullScreen ? '100%' : 560 }}>
-        <div className="mobile-officer-banner">
-          <div className="flex-gap">
-            <img src="./assets/icon.svg" alt="Logo TapRide UMY" className="brand-logo-sm" />
-            <div>
-              <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--brand-deep)' }}>
-                Mode Perangkat Pos · {activeOfficerEntry.name}
-              </div>
-              <div className="muted mono" style={{ fontSize: 11.5 }}>
-                {activeOfficerEntry.deviceId} · Grant aktif dari Admin Web
-              </div>
-            </div>
-          </div>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => setLogoutConfirmOpen(true)}
-          >
-            <LogOut className="icon" aria-hidden="true" />
-            <span>Keluar</span>
-          </button>
-        </div>
-
+      <div className="mobile-native-wrap">
         <OfficerConsole
           state={state}
           activeTab={officerTab}
@@ -670,6 +648,8 @@ export function UnifiedMobileApp({
           onRotateQrManual={onRotateQrManual}
           lockedStationId={activeOfficerEntry.stationId}
           officerDevice={activeOfficerEntry}
+          mobileMode={true}
+          onLogoutRequest={() => setLogoutConfirmOpen(true)}
         />
 
         {logoutConfirmOpen ? (

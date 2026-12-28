@@ -13,6 +13,7 @@
     "demo:lan": "node server/sync-server.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "jsqr": "^1.4.0",
     "lucide-react": "^0.469.0",
     "qrcode": "^1.5.4",

@@ -32,6 +32,7 @@ import {
   setPhase,
   submitUnattendedPhotoReturn,
   tickQrCountdown,
+  toggleStationActive,
   updateOfficerStation,
   validateAndConsumeScan,
   verifyPhysicalReturn,
@@ -134,6 +135,10 @@ export function App() {
     const base = persisted
       ? {
           ...persisted,
+          stations: persisted.stations.map((station) => ({
+            ...station,
+            active: station.active !== false,
+          })),
           officerAccess:
             Array.isArray(persisted.officerAccess) && persisted.officerAccess.length > 0
               ? persisted.officerAccess
@@ -183,14 +188,25 @@ export function App() {
   useEffect(() => {
     const bridge = createSyncBridge(
       (remoteState) => {
-        setState((prev) =>
-          remoteState.updatedAt >= prev.updatedAt
-            ? {
-                ...remoteState,
-                activeStudentId: prev.activeStudentId,
-              }
-            : prev,
-        );
+        setState((prev) => {
+          if (remoteState.updatedAt < prev.updatedAt) return prev;
+          const normalizedStations = remoteState.stations.map((s) => ({
+            ...s,
+            active: s.active !== false,
+          }));
+          const scannedStation = prev.scannedStationId
+            ? normalizedStations.find((s) => s.id === prev.scannedStationId)
+            : null;
+          const keepScan = Boolean(scannedStation && scannedStation.active !== false);
+          return {
+            ...remoteState,
+            stations: normalizedStations,
+            activeStudentId: prev.activeStudentId,
+            loggedOut: prev.loggedOut,
+            scannedStationId: keepScan ? prev.scannedStationId : null,
+            scannedToken: keepScan ? prev.scannedToken : null,
+          };
+        });
       },
       (mode) => setSyncMode(mode),
     );
@@ -362,12 +378,20 @@ export function App() {
     [handleAction, state],
   );
 
+  const handleToggleStationActive = useCallback(
+    (stationId: string, active: boolean) =>
+      handleAction(toggleStationActive(state, stationId, active)),
+    [handleAction, state],
+  );
+
   const syncBadgeLabel =
-    syncMode === 'cloud'
-      ? 'Sinkron Cloud Live'
-      : syncMode === 'lan'
-        ? 'Sinkron LAN Live'
-        : 'Mode Lokal';
+    syncMode === 'supabase'
+      ? 'Sinkron Supabase Live'
+      : syncMode === 'cloud'
+        ? 'Sinkron Cloud Live'
+        : syncMode === 'lan'
+          ? 'Sinkron LAN Live'
+          : 'Mode Lokal';
 
   const handleAdminLoginSubmit = async (ev: React.FormEvent) => {
     ev.preventDefault();
@@ -481,6 +505,7 @@ export function App() {
         onGrantOfficerByEmail={handleGrantOfficerByEmail}
         onRevokeOfficerAccess={handleRevokeOfficerAccess}
         onUpdateOfficerStation={handleUpdateOfficerStation}
+        onToggleStationActive={handleToggleStationActive}
       />
     </div>
   ) : (

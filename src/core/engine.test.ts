@@ -21,6 +21,7 @@ import {
   getVisibleStations,
   grantOfficerAccess,
   grantOfficerByEmail,
+  isStationActive,
   isValidStaffUmyEmail,
   isValidUmyEmail,
   loginPresetStudent,
@@ -37,6 +38,7 @@ import {
   setPhase,
   submitUnattendedPhotoReturn,
   tickQrCountdown,
+  toggleStationActive,
   updateOfficerStation,
   validateAndConsumeScan,
   verifyPhysicalReturn,
@@ -756,5 +758,91 @@ describe('officer device access grant flow (admin web control)', () => {
     const entry = findOfficerAccessByEmail(good.state, 'hendra.pos@umy.ac.id');
     expect(entry?.status).toBe('active');
     expect(entry?.stationId).toBe('pos-f');
+  });
+});
+
+describe('station active/inactive toggle & cross-role enforcement', () => {
+  it('deactivates a station, hides it from visible list, clears matching scan, and shifts activeStationId', () => {
+    const initial = setPhase(createInitialState(), 'iot');
+    const p1Token = initial.qrTokens['pos-f'].token;
+    const scanned = validateAndConsumeScan(initial, p1Token, 'qr', 'pos-f', new Date('2026-05-10T09:00:00Z'));
+    expect(scanned.ok).toBe(true);
+    expect(scanned.state.scannedStationId).toBe('pos-f');
+
+    const toggled = toggleStationActive(
+      { ...scanned.state, activeStationId: 'pos-f' },
+      'pos-f',
+      false,
+      new Date('2026-05-10T09:05:00Z'),
+    );
+    expect(toggled.ok).toBe(true);
+    expect(toggled.code).toBe('STATION_DEACTIVATED');
+    expect(isStationActive(getStation(toggled.state, 'pos-f'))).toBe(false);
+    expect(getVisibleStations(toggled.state).some((s) => s.id === 'pos-f')).toBe(false);
+    expect(toggled.state.scannedStationId).toBeNull();
+    expect(toggled.state.scannedToken).toBeNull();
+    expect(toggled.state.activeStationId).not.toBe('pos-f');
+    expect(toggled.state.updatedAt).toBe(new Date('2026-05-10T09:05:00Z').getTime());
+  });
+
+  it('rejects QR scan and RFID tap on an inactive station with STATION_INACTIVE', () => {
+    const initial = setPhase(createInitialState(), 'iot');
+    const deactivated = toggleStationActive(initial, 'pos-f', false);
+    const p1Token = deactivated.state.qrTokens['pos-f'].token;
+
+    const qrRes = validateAndConsumeScan(deactivated.state, p1Token, 'qr');
+    expect(qrRes.ok).toBe(false);
+    expect(qrRes.code).toBe('STATION_INACTIVE');
+
+    const rfidRes = validateAndConsumeScan(deactivated.state, '', 'rfid', 'pos-f');
+    expect(rfidRes.ok).toBe(false);
+    expect(rfidRes.code).toBe('STATION_INACTIVE');
+  });
+
+  it('rejects unattended photo return at an inactive station with STATION_INACTIVE', () => {
+    const initial = setPhase(createInitialState(), 'iot');
+    const p1Token = initial.qrTokens['pos-f'].token;
+    const scanned = validateAndConsumeScan(initial, p1Token, 'qr');
+    const readyBike = getReadyBikesAtStation(scanned.state, 'pos-f')[0];
+    const borrowed = borrowBike(scanned.state, readyBike.id, true);
+    expect(borrowed.ok).toBe(true);
+
+    const deactivated = toggleStationActive(borrowed.state, 'pos-f', false);
+    const ret = submitUnattendedPhotoReturn(deactivated.state, 'pos-f', null);
+    expect(ret.ok).toBe(false);
+    expect(ret.code).toBe('STATION_INACTIVE');
+  });
+
+  it('does not rotate QR token for an inactive station', () => {
+    const initial = createInitialState();
+    const deactivated = toggleStationActive(initial, 'pos-f', false);
+    const beforeToken = deactivated.state.qrTokens['pos-f'].token;
+    const afterRotate = rotateStationQr(deactivated.state, 'pos-f');
+    expect(afterRotate.qrTokens['pos-f'].token).toBe(beforeToken);
+    expect(afterRotate).toBe(deactivated.state);
+  });
+
+  it('re-activates a station, restores visibility, and allows QR scanning again', () => {
+    const initial = setPhase(createInitialState(), 'iot');
+    const deactivated = toggleStationActive(initial, 'pos-f', false);
+    const reactivated = toggleStationActive(deactivated.state, 'pos-f', true);
+    expect(reactivated.ok).toBe(true);
+    expect(reactivated.code).toBe('STATION_ACTIVATED');
+    expect(isStationActive(getStation(reactivated.state, 'pos-f'))).toBe(true);
+    expect(getVisibleStations(reactivated.state).some((s) => s.id === 'pos-f')).toBe(true);
+
+    const scanAgain = validateAndConsumeScan(
+      reactivated.state,
+      reactivated.state.qrTokens['pos-f'].token,
+      'qr',
+    );
+    expect(scanAgain.ok).toBe(true);
+  });
+
+  it('returns STATION_NOT_FOUND when toggling an unknown station ID', () => {
+    const initial = createInitialState();
+    const res = toggleStationActive(initial, 'pos-nonexistent', false);
+    expect(res.ok).toBe(false);
+    expect(res.code).toBe('STATION_NOT_FOUND');
   });
 });

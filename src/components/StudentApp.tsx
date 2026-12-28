@@ -394,6 +394,11 @@ export function StudentApp({
         );
       }
 
+      const hasActiveStation = visibleStations.length > 0;
+      const hasActiveIotStation = visibleStations.some(
+        (s) => s.id === currentOfficerStation.id && s.iotEnabled,
+      );
+
       return (
         <div className="phone-card">
           <div className="card-header">
@@ -405,17 +410,23 @@ export function StudentApp({
             </div>
           </div>
 
+          {!hasActiveStation && (
+            <div className="alert-banner alert-warning" style={{ marginBottom: 10 }}>
+              Semua pos sedang dinonaktifkan sementara oleh Admin.
+            </div>
+          )}
+
           <button
             type="button"
             className="btn btn-primary btn-block"
-            disabled={student.status === 'Auto-Suspended'}
+            disabled={student.status === 'Auto-Suspended' || !hasActiveStation}
             onClick={handleOpenScanner}
           >
             <Camera className="icon" aria-hidden="true" />
             <span>Buka Kamera Scan QR</span>
           </button>
 
-          {state.phase === 'iot' && (
+          {state.phase === 'iot' && hasActiveIotStation && (
             <div className="card-divider">
               <button
                 type="button"
@@ -593,43 +604,60 @@ export function StudentApp({
           {state.phase === 'pilot' ? 'Pos uji coba aktif' : 'Seluruh pos aktif'}
         </div>
 
-        {activeStations.map((s) => {
-          const readyCount = getStationReadyDisplayCount(state, s);
-          const pct = Math.min(100, Math.round((readyCount / s.totalFleet) * 100));
-          return (
-            <div key={s.id} className="stock-station-card">
-              <div className="stock-station-top">
-                <div>
-                  <span className="stock-station-code">{s.code}</span>
-                  <div className="stock-station-name">{s.shortName}</div>
-                </div>
-                <div className="stock-ready-hero">
-                  <span className="stock-ready-num tabular">{readyCount}</span>
-                  <span className="stock-ready-unit">siap dipinjam</span>
-                </div>
-              </div>
-              <div className="stock-bar-track">
-                <div className="stock-bar-fill" style={{ width: `${pct}%` }} />
-              </div>
-            </div>
-          );
-        })}
-
-        {inactiveStations.length > 0 && (
-          <>
-            <div className="stock-section-label">Pos lainnya (opsi ekspansi)</div>
-            {inactiveStations.map((s) => (
-              <div key={s.id} className="stock-station-card inactive">
-                <div className="stock-station-top" style={{ marginBottom: 4 }}>
+        {activeStations.length === 0 ? (
+          <div className="phone-card">
+            <p className="muted" style={{ margin: 0, textAlign: 'center', fontSize: 13 }}>
+              Belum ada pos sepeda yang aktif saat ini.
+            </p>
+          </div>
+        ) : (
+          activeStations.map((s) => {
+            const readyCount = getStationReadyDisplayCount(state, s);
+            const pct = Math.min(100, Math.round((readyCount / s.totalFleet) * 100));
+            return (
+              <div key={s.id} className="stock-station-card">
+                <div className="stock-station-top">
                   <div>
                     <span className="stock-station-code">{s.code}</span>
                     <div className="stock-station-name">{s.shortName}</div>
                   </div>
-                  <span className="badge badge-neutral">Belum aktif</span>
+                  <div className="stock-ready-hero">
+                    <span className="stock-ready-num tabular">{readyCount}</span>
+                    <span className="stock-ready-unit">siap dipinjam</span>
+                  </div>
                 </div>
-                <div className="muted" style={{ fontSize: 12 }}>Menunggu evaluasi KPI</div>
+                <div className="stock-bar-track">
+                  <div className="stock-bar-fill" style={{ width: `${pct}%` }} />
+                </div>
               </div>
-            ))}
+            );
+          })
+        )}
+
+        {inactiveStations.length > 0 && (
+          <>
+            <div className="stock-section-label">Pos tidak aktif</div>
+            {inactiveStations.map((s) => {
+              const disabledByAdmin = s.active === false;
+              return (
+                <div key={s.id} className="stock-station-card inactive">
+                  <div className="stock-station-top" style={{ marginBottom: 4 }}>
+                    <div>
+                      <span className="stock-station-code">{s.code}</span>
+                      <div className="stock-station-name">{s.shortName}</div>
+                    </div>
+                    <span className={`badge ${disabledByAdmin ? 'badge-warning' : 'badge-neutral'}`}>
+                      {disabledByAdmin ? 'Nonaktif' : 'Belum aktif'}
+                    </span>
+                  </div>
+                  <div className="muted" style={{ fontSize: 12 }}>
+                    {disabledByAdmin
+                      ? 'Dinonaktifkan sementara oleh Admin'
+                      : 'Menunggu evaluasi KPI'}
+                  </div>
+                </div>
+              );
+            })}
           </>
         )}
       </>

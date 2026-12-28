@@ -2,9 +2,16 @@ import fs from 'node:fs';
 
 const TMP_STATE_FILE = '/tmp/tapride-umy-state.json';
 const KV_KEY = 'tapride_umy_state_v2';
+const SUPABASE_TABLE = 'tapride_app_state';
 
 /** @type {unknown | null} */
 let memoryState = null;
+
+function getSupabaseConfig() {
+  const url = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').trim().replace(/\/$/, '');
+  const key = (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || '').trim();
+  return url && key ? { url, key } : null;
+}
 
 function getKvConfig() {
   const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
@@ -13,6 +20,29 @@ function getKvConfig() {
 }
 
 async function readState() {
+  const sb = getSupabaseConfig();
+  if (sb) {
+    try {
+      const resp = await fetch(`${sb.url}/rest/v1/${SUPABASE_TABLE}?id=eq.main&select=state,updated_at`, {
+        headers: {
+          apikey: sb.key,
+          Authorization: `Bearer ${sb.key}`,
+          Accept: 'application/json',
+        },
+      });
+      if (resp.ok) {
+        const rows = await resp.json();
+        const remoteState = Array.isArray(rows) && rows[0] ? rows[0].state : null;
+        if (remoteState && typeof remoteState === 'object' && typeof remoteState.updatedAt === 'number') {
+          memoryState = remoteState;
+          return { state: remoteState, storage: 'supabase' };
+        }
+      }
+    } catch {
+      // Fall back to KV / warm memory / tmp file
+    }
+  }
+
   const kv = getKvConfig();
   if (kv) {
     try {
@@ -49,7 +79,7 @@ async function readState() {
     // Ignore unreadable tmp cache
   }
 
-  return { state: null, storage: kv ? 'kv' : 'memory' };
+  return { state: null, storage: sb ? 'supabase' : kv ? 'kv' : 'memory' };
 }
 
 async function writeState(state) {
@@ -58,6 +88,32 @@ async function writeState(state) {
     fs.writeFileSync(TMP_STATE_FILE, JSON.stringify(state), 'utf8');
   } catch {
     // Ignore ephemeral FS write error
+  }
+
+  const sb = getSupabaseConfig();
+  if (sb) {
+    try {
+      const resp = await fetch(`${sb.url}/rest/v1/${SUPABASE_TABLE}?on_conflict=id`, {
+        method: 'POST',
+        headers: {
+          apikey: sb.key,
+          Authorization: `Bearer ${sb.key}`,
+          'Content-Type': 'application/json',
+          Prefer: 'resolution=merge-duplicates,return=representation',
+        },
+        body: JSON.stringify({
+          id: 'main',
+          state,
+          updated_at: state.updatedAt,
+          synced_at: new Date().toISOString(),
+        }),
+      });
+      if (resp.ok) {
+        return 'supabase';
+      }
+    } catch {
+      // Fall back to KV / memory
+    }
   }
 
   const kv = getKvConfig();

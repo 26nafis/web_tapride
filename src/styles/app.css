@@ -2082,3 +2082,367 @@ tbody tr:last-child td {
     grid-template-columns: 1fr;
   }
 }
+
+/* Officer Mobile Parity (Satpam / Petugas Pos) */
+.phone-bottom-nav.officer-nav {
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+}
+
+.bottom-nav-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bottom-nav-badge {
+  position: absolute;
+  top: -5px;
+  right: -9px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 2px var(--bg-surface);
+  pointer-events: none;
+}
+
+.bottom-nav-badge.alert {
+  background: var(--negative);
+  color: #ffffff;
+}
+
+.phone-header .header-account-btn[role='status'] {
+  cursor: default;
+  max-width: 150px;
+}
+
+.phone-header .header-account-btn[role='status'] > span:not(.account-status-dot) {
+  max-width: 72px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.phone-body-inner {
+  min-width: 0;
+}
+
+.phone-body-inner > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.phone-body-inner > .card {
+  margin-bottom: 0;
+  border-radius: var(--radius-lg);
+  padding: 14px;
+}
+
+.phone-body-inner .alert-banner {
+  overflow-wrap: anywhere;
+}
+
+.officer-mobile-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+.officer-station-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.officer-station-top > div {
+  min-width: 0;
+}
+
+.officer-station-code {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.officer-station-name {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.officer-station-ready {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.officer-card-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.officer-card-row > * {
+  min-width: 0;
+}
+
+.officer-card-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.officer-card-meta {
+  font-size: 12px;
+  color: var(--ink-muted);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.officer-card-row .officer-card-meta {
+  margin-top: 2px;
+}
+
+.officer-station-select {
+  flex: 1 1 140px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.officer-card-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.officer-card-meta-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.officer-card-meta-grid > div > span:first-child {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.officer-card-meta-grid strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  overflow-wrap: anywhere;
+}
+
+.officer-token-pill.token-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  letter-spacing: 0.04em;
+  margin-bottom: 0;
+}
+
+.officer-history-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-hairline);
+  font-size: 12px;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.officer-history-meta > div > span:first-child {
+  color: var(--ink-muted);
+}
+
+.officer-qr-locked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 220px;
+  padding: 24px 16px;
+  text-align: center;
+  background: var(--bg-subtle);
+  border: 1px dashed var(--border-strong);
+}
+
+.officer-qr-locked-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--warning-soft);
+  color: var(--warning);
+  display: grid;
+  place-items: center;
+  margin-bottom: 2px;
+}
+
+.officer-qr-locked .card-title {
+  margin: 0;
+}
+
+.officer-qr-locked .card-desc {
+  margin: 0;
+  max-width: 260px;
+}
+
+.phone-body-inner .qr-box {
+  max-width: 100%;
+  padding: 16px 14px;
+}
+
+.phone-body-inner .qr-box-head {
+  font-size: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.phone-body-inner .qr-box .btn {
+  width: 100%;
+}
+
+.officer-empty-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 14px;
+  text-align: center;
+  color: var(--ink-muted);
+}
+
+.officer-pending-item .photo-preview-img {
+  width: 100%;
+  max-width: 100%;
+  margin-bottom: 10px;
+}
+
+.officer-pending-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.officer-pending-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.officer-pending-actions .btn {
+  width: 100%;
+}
+
+/* Admin Station Active/Inactive Toggle List (Wave 2) */
+.station-toggle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.station-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+}
+
+.station-toggle-row.inactive {
+  background: var(--bg-subtle);
+  border-style: dashed;
+}
+
+.station-toggle-row.inactive .station-toggle-info {
+  opacity: 0.72;
+}
+
+.station-toggle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
+.station-toggle-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.station-toggle-bar {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--bg-raised);
+  overflow: hidden;
+}
+
+.station-toggle-bar > span,
+.station-toggle-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+@media (max-width: 420px) {
+  .station-toggle-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .station-toggle-actions {
+    width: 100%;
+  }
+}

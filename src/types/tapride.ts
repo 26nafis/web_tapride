@@ -53,6 +53,7 @@ export interface Station {
   name: string;
   shortName: string;
   pilot: boolean;
+  active?: boolean;
   officers: string;
   totalFleet: number;
   iotEnabled: boolean;
@@ -188,6 +189,8 @@ export interface OfficerConsoleProps {
   onRotateQrManual: (stationId: string) => void;
   lockedStationId?: string | null;
   officerDevice?: OfficerAccessEntry | null;
+  mobileMode?: boolean;
+  onLogoutRequest?: () => void;
 }
 
 export interface AdminDashboardProps {
@@ -200,4 +203,5 @@ export interface AdminDashboardProps {
   onGrantOfficerByEmail: (input: DirectOfficerGrantInput) => ActionResult;
   onRevokeOfficerAccess: (entryId: string, note?: string) => ActionResult;
   onUpdateOfficerStation: (entryId: string, stationId: string) => ActionResult;
+  onToggleStationActive: (stationId: string, active: boolean) => ActionResult;
 }
