@@ -1,12 +1,6 @@
 # Dependencies & builds
 node_modules/
 dist/
-rust/target/
-android/.gradle/
-android/build/
-android/app/build/
-android/app/src/main/jniLibs/
-android/local.properties
 
 # Environment, secrets & signing keys (NEVER push to GitHub)
 .env

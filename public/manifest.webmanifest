@@ -3,7 +3,7 @@
   "short_name": "TapRide",
   "description": "Aplikasi peminjaman sepeda kampus UMY berbasis QR dinamis dan Smart-Lock modular dengan kontrol akses perangkat pos oleh admin.",
   "lang": "id",
-  "start_url": "./?view=mobile",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
