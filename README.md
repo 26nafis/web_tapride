@@ -78,3 +78,10 @@ cargo test --manifest-path rust/Cargo.toml
 
 ### Prototipe Lama
 Prototipe HTML awal tetap disimpan di [`public/legacy-prototype.html`](public/legacy-prototype.html).
+
+---
+
+## Lisensi & Kontributor
+Proyek ini dirilis di bawah lisensi **MIT** — lihat [`LICENSE`](LICENSE).
+
+Kontributor: `kaiser-114` & `26nafis`.
