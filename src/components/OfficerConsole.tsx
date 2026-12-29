@@ -431,42 +431,32 @@ export function OfficerConsole({
                       <div>
                         <div className="officer-station-code mono">{station.code}</div>
                         <div className="officer-station-name">{station.shortName}</div>
-                        <div className="officer-card-meta">{station.name}</div>
                       </div>
-                      <span className="officer-station-ready tabular">
-                        {readyDisplayCount} siap
-                      </span>
+                      <div className="stock-ready-hero">
+                        <span className="stock-ready-num tabular">{readyDisplayCount}</span>
+                      </div>
                     </div>
-                    <div className="officer-card-row">
-                      <span
-                        className={`badge ${
-                          isStationActive ? 'badge-positive' : 'badge-warning'
-                        }`}
-                      >
-                        {isStationActive ? (
-                          <>
-                            <span className="dot" />
-                            Pos Aktif
-                          </>
-                        ) : (
-                          'Nonaktif'
-                        )}
-                      </span>
-                      {!lockedStationId ? (
-                        <select
-                          className="select select-compact officer-station-select"
-                          aria-label="Pilih pos petugas"
-                          value={station.id}
-                          onChange={(event) => onSelectStation(event.target.value)}
-                        >
-                          {visibleStations.map((s) => (
-                            <option key={s.id} value={s.id}>
-                              {s.name}
-                            </option>
-                          ))}
-                        </select>
-                      ) : null}
-                    </div>
+                    {!isStationActive || !lockedStationId ? (
+                      <div className="officer-card-row" style={{ marginTop: 8 }}>
+                        {!isStationActive ? (
+                          <span className="badge badge-warning">Nonaktif</span>
+                        ) : null}
+                        {!lockedStationId ? (
+                          <select
+                            className="select select-compact officer-station-select"
+                            aria-label="Pilih pos petugas"
+                            value={station.id}
+                            onChange={(event) => onSelectStation(event.target.value)}
+                          >
+                            {visibleStations.map((s) => (
+                              <option key={s.id} value={s.id}>
+                                {s.name}
+                              </option>
+                            ))}
+                          </select>
+                        ) : null}
+                      </div>
+                    ) : null}
                   </div>
 
                   {isStationActive ? qrActiveCard : qrLockedCard}
