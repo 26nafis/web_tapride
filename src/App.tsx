@@ -435,37 +435,6 @@ export function App() {
 
   const adminNode = adminAccount ? (
     <div>
-      <div
-        className="card"
-        style={{
-          marginBottom: 14,
-          padding: '10px 16px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 12,
-          flexWrap: 'wrap',
-        }}
-      >
-        <div className="flex-gap">
-          <span className="badge badge-positive">
-            <ShieldCheck className="icon" aria-hidden="true" />
-            <span>Admin Aktif</span>
-          </span>
-          <span style={{ fontWeight: 600, fontSize: 13.5 }}>{adminAccount.name}</span>
-          <span className="mono muted" style={{ fontSize: 12 }}>
-            ({adminAccount.email})
-          </span>
-        </div>
-        <button
-          type="button"
-          className="btn btn-secondary btn-sm"
-          onClick={() => setAdminLogoutConfirmOpen(true)}
-        >
-          <LogOut className="icon" aria-hidden="true" />
-          <span>Keluar Admin</span>
-        </button>
-      </div>
       {adminLogoutConfirmOpen ? (
         <div className="confirm-modal-backdrop" role="dialog" aria-modal="true">
           <div className="confirm-modal-card">
@@ -692,6 +661,28 @@ export function App() {
               <h1 className="brand-title">TapRide · Portal Admin</h1>
               <p className="brand-sub">Kontrol Akses Pos, Armada &amp; Pemeliharaan</p>
             </div>
+          </div>
+
+          <div className="phone-header-actions">
+            <div
+              className="header-account-btn"
+              role="status"
+              aria-label={`Admin ${adminAccount.name}`}
+              title={adminAccount.email}
+            >
+              <span className="account-status-dot active" aria-hidden="true" />
+              <span>{adminAccount.name.split(' ')[0]}</span>
+              <ShieldCheck size={14} aria-hidden="true" />
+            </div>
+            <button
+              type="button"
+              className="header-logout-btn"
+              title="Keluar Admin"
+              aria-label="Keluar Admin"
+              onClick={() => setAdminLogoutConfirmOpen(true)}
+            >
+              <LogOut size={15} aria-hidden="true" />
+            </button>
           </div>
         </div>
       </header>
