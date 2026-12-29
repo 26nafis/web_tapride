@@ -1164,6 +1164,40 @@ textarea:focus-visible {
   opacity: 0.72;
 }
 
+.stock-station-card.off {
+  background: #1b2420;
+  border-color: #2d3b34;
+  color: #a6b4ad;
+}
+
+.stock-station-card.off .stock-station-code {
+  color: #7d8f86;
+}
+
+.stock-station-card.off .stock-station-name {
+  color: #cbd6d0;
+}
+
+.stock-station-card.off .stock-ready-hero {
+  background: rgba(255, 255, 255, 0.06);
+  color: #8f9e96;
+}
+
+.stock-station-card.off .stock-ready-num,
+.stock-station-card.off .stock-ready-unit {
+  color: #8f9e96;
+}
+
+.stock-station-card.off .stock-bar-track {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.stock-station-card.off .badge {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #cbd6d0;
+}
+
 .stock-station-top {
   display: flex;
   align-items: flex-start;

@@ -570,9 +570,11 @@ export function StudentApp({
   };
 
   const renderStockTab = () => {
-    const activeIds = new Set(visibleStations.map((s) => s.id));
-    const activeStations = state.stations.filter((s) => activeIds.has(s.id));
-    const inactiveStations = state.stations.filter((s) => !activeIds.has(s.id));
+    const phaseStations =
+      state.phase === 'pilot' ? state.stations.filter((s) => s.pilot) : state.stations;
+    const activeStations = phaseStations.filter((s) => s.active !== false);
+    const expansionStations =
+      state.phase === 'pilot' ? state.stations.filter((s) => !s.pilot) : [];
     const totalReady = activeStations.reduce(
       (sum, s) => sum + getStationReadyDisplayCount(state, s),
       0,
@@ -601,59 +603,62 @@ export function StudentApp({
         </div>
 
         <div className="stock-section-label">
-          {state.phase === 'pilot' ? 'Pos uji coba aktif' : 'Seluruh pos aktif'}
+          {state.phase === 'pilot' ? 'Pos uji coba' : 'Seluruh pos kampus'}
         </div>
 
-        {activeStations.length === 0 ? (
-          <div className="phone-card">
-            <p className="muted" style={{ margin: 0, textAlign: 'center', fontSize: 13 }}>
-              Belum ada pos sepeda yang aktif saat ini.
-            </p>
-          </div>
-        ) : (
-          activeStations.map((s) => {
-            const readyCount = getStationReadyDisplayCount(state, s);
-            const pct = Math.min(100, Math.round((readyCount / s.totalFleet) * 100));
-            return (
-              <div key={s.id} className="stock-station-card">
-                <div className="stock-station-top">
-                  <div>
-                    <span className="stock-station-code">{s.code}</span>
-                    <div className="stock-station-name">{s.shortName}</div>
-                  </div>
+        {phaseStations.map((s) => {
+          const isOff = s.active === false;
+          const readyCount = isOff ? 0 : getStationReadyDisplayCount(state, s);
+          const pct = isOff ? 0 : Math.min(100, Math.round((readyCount / s.totalFleet) * 100));
+          return (
+            <div key={s.id} className={`stock-station-card${isOff ? ' off' : ''}`}>
+              <div className="stock-station-top">
+                <div>
+                  <span className="stock-station-code">{s.code}</span>
+                  <div className="stock-station-name">{s.shortName}</div>
+                </div>
+                {isOff ? (
+                  <span className="badge">Nonaktif</span>
+                ) : (
                   <div className="stock-ready-hero">
                     <span className="stock-ready-num tabular">{readyCount}</span>
                     <span className="stock-ready-unit">siap dipinjam</span>
                   </div>
-                </div>
-                <div className="stock-bar-track">
-                  <div className="stock-bar-fill" style={{ width: `${pct}%` }} />
-                </div>
+                )}
               </div>
-            );
-          })
-        )}
+              <div className="stock-bar-track">
+                <div className="stock-bar-fill" style={{ width: `${pct}%` }} />
+              </div>
+              {isOff ? (
+                <div style={{ fontSize: 11.5, marginTop: 6, color: '#8f9e96' }}>
+                  Pos dimatikan sementara oleh Admin
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
 
-        {inactiveStations.length > 0 && (
+        {expansionStations.length > 0 && (
           <>
-            <div className="stock-section-label">Pos tidak aktif</div>
-            {inactiveStations.map((s) => {
-              const disabledByAdmin = s.active === false;
+            <div className="stock-section-label">Pos lainnya (opsi ekspansi)</div>
+            {expansionStations.map((s) => {
+              const isOff = s.active === false;
               return (
-                <div key={s.id} className="stock-station-card inactive">
+                <div
+                  key={s.id}
+                  className={`stock-station-card ${isOff ? 'off' : 'inactive'}`}
+                >
                   <div className="stock-station-top" style={{ marginBottom: 4 }}>
                     <div>
                       <span className="stock-station-code">{s.code}</span>
                       <div className="stock-station-name">{s.shortName}</div>
                     </div>
-                    <span className={`badge ${disabledByAdmin ? 'badge-warning' : 'badge-neutral'}`}>
-                      {disabledByAdmin ? 'Nonaktif' : 'Belum aktif'}
+                    <span className="badge badge-neutral">
+                      {isOff ? 'Nonaktif' : 'Belum aktif'}
                     </span>
                   </div>
                   <div className="muted" style={{ fontSize: 12 }}>
-                    {disabledByAdmin
-                      ? 'Dinonaktifkan sementara oleh Admin'
-                      : 'Menunggu evaluasi KPI'}
+                    {isOff ? 'Pos dimatikan sementara oleh Admin' : 'Menunggu evaluasi KPI'}
                   </div>
                 </div>
               );
