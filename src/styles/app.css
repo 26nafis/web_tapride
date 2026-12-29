@@ -1377,6 +1377,41 @@ textarea:focus-visible {
   image-rendering: pixelated;
 }
 
+@keyframes qrSwapIn {
+  0% {
+    opacity: 0.18;
+    transform: scale(0.88) rotate(-2deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.03) rotate(0.4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes tokenPopIn {
+  0% {
+    opacity: 0.35;
+    transform: translateY(4px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.qr-img-enter {
+  animation: qrSwapIn 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.token-pill-enter {
+  animation: tokenPopIn 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .token-pill {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;

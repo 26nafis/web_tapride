@@ -148,8 +148,7 @@ export function OfficerConsole({
     }
 
     let cancelled = false;
-    setQrDataUrl(null);
-    setQrLoading(true);
+    setQrLoading((prev) => prev && !qrDataUrl);
     setQrError(false);
 
     renderQrDataUrl(buildQrPayload(station.id, tokenObj.token))
@@ -230,6 +229,8 @@ export function OfficerConsole({
           <div className="qr-img-wrap">
             {qrDataUrl ? (
               <img
+                key={qrDataUrl}
+                className="qr-img-enter"
                 src={qrDataUrl}
                 alt={`QR dinamis ${station.code} token ${tokenObj.token}`}
               />
@@ -260,7 +261,9 @@ export function OfficerConsole({
             )}
           </div>
 
-          <div className="token-pill">{tokenObj.token}</div>
+          <div className="token-pill token-pill-enter" key={tokenObj.token}>
+            {tokenObj.token}
+          </div>
 
           <div
             className="countdown-track"
