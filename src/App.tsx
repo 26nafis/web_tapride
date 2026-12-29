@@ -263,9 +263,13 @@ export function App() {
         const isFirstHydration = !hasRemoteHydratedRef.current;
         hasRemoteHydratedRef.current = true;
         setState((prev) => {
-          if (!(isFirstHydration && !hasLocalMutationRef.current) && remoteState.updatedAt < prev.updatedAt) {
+          const isUnchangedOrOlder = remoteState.updatedAt <= prev.updatedAt;
+          if (!(isFirstHydration && !hasLocalMutationRef.current) && isUnchangedOrOlder) {
             return prev;
           }
+          const qrTokensChanged = Object.keys(remoteState.qrTokens || {}).some(
+            (id) => remoteState.qrTokens[id]?.token !== prev.qrTokens[id]?.token,
+          );
           const normalizedStations = remoteState.stations.map((s) => ({
             ...s,
             active: s.active !== false,
@@ -282,6 +286,10 @@ export function App() {
           ).slice(-60);
           return {
             ...remoteState,
+            qrSecondsLeft:
+              (isFirstHydration && !hasLocalMutationRef.current) || qrTokensChanged
+                ? remoteState.qrSecondsLeft
+                : prev.qrSecondsLeft,
             stations: normalizedStations,
             consumedQrTokens: mergedConsumed,
             activeStudentId: prev.activeStudentId,
