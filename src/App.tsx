@@ -41,7 +41,6 @@ import {
   createSyncBridge,
   loadPersistedState,
   type SyncBridge,
-  type SyncMode,
 } from './core/sync';
 import { AdminDashboard } from './components/AdminDashboard';
 import { UnifiedMobileApp } from './components/UnifiedMobileApp';
@@ -157,7 +156,6 @@ export function App() {
   const [adminTab, setAdminTab] = useState<AdminTab>(() =>
     loadStoredTab(ADMIN_TAB_KEY, ADMIN_TABS, 'overview'),
   );
-  const [syncMode, setSyncMode] = useState<SyncMode>('local');
   const [toast, setToast] = useState<string | null>(null);
   const [adminAccount, setAdminAccount] = useState<{ name: string; email: string } | null>(() =>
     loadStoredAdminSession(),
@@ -215,7 +213,7 @@ export function App() {
           };
         });
       },
-      (mode) => setSyncMode(mode),
+      () => {},
     );
     syncRef.current = bridge;
     return () => {
@@ -398,15 +396,6 @@ export function App() {
       handleAction(toggleStationActive(state, stationId, active)),
     [handleAction, state],
   );
-
-  const syncBadgeLabel =
-    syncMode === 'supabase'
-      ? 'Sinkron Supabase Live'
-      : syncMode === 'cloud'
-        ? 'Sinkron Cloud Live'
-        : syncMode === 'lan'
-          ? 'Sinkron LAN Live'
-          : 'Mode Lokal';
 
   const handleAdminLoginSubmit = async (ev: React.FormEvent) => {
     ev.preventDefault();
@@ -703,15 +692,6 @@ export function App() {
               <h1 className="brand-title">TapRide · Portal Admin</h1>
               <p className="brand-sub">Kontrol Akses Pos, Armada &amp; Pemeliharaan</p>
             </div>
-          </div>
-
-          <div className="topbar-actions">
-            <span
-              className={`badge ${syncMode !== 'local' ? 'badge-positive' : 'badge-neutral'}`}
-            >
-              <span className="dot" />
-              {syncBadgeLabel}
-            </span>
           </div>
         </div>
       </header>

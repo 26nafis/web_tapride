@@ -1,5 +1,14 @@
 import { useState } from 'react';
-import { Check, Cpu, Power, RotateCcw, ShieldCheck, ShieldOff, UserPlus } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  Power,
+  RotateCcw,
+  Search,
+  ShieldCheck,
+  ShieldOff,
+  UserPlus,
+} from 'lucide-react';
 import type {
   AdminDashboardProps,
   AdminTab,
@@ -49,10 +58,10 @@ export function AdminDashboard({
   const [locationFilter, setLocationFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<IotStatusFilter>('all');
   const [pendingStationMap, setPendingStationMap] = useState<Record<string, string>>({});
-  const [promoteStationMap, setPromoteStationMap] = useState<Record<string, string>>({});
+  const [promoteOpen, setPromoteOpen] = useState(false);
+  const [promoteSearch, setPromoteSearch] = useState('');
   const [grantName, setGrantName] = useState('');
   const [grantEmail, setGrantEmail] = useState('');
-  const [grantStationId, setGrantStationId] = useState('pos-f');
   const [grantError, setGrantError] = useState('');
 
   const totalTrips = state.stations.reduce((acc, station) => acc + station.trips, 0);
@@ -68,6 +77,19 @@ export function AdminDashboard({
   const promotableUsers = state.students.filter(
     (student) => !activeOfficerEmails.has(student.email.toLowerCase()),
   );
+  const promoteQuery = promoteSearch.trim().toLowerCase();
+  const filteredPromotableUsers = promoteQuery
+    ? promotableUsers.filter(
+        (user) =>
+          user.name.toLowerCase().includes(promoteQuery) ||
+          user.email.toLowerCase().includes(promoteQuery) ||
+          user.nim.toLowerCase().includes(promoteQuery),
+      )
+    : promotableUsers;
+  const defaultOfficerStationId =
+    state.stations.find((station) => isStationActive(station))?.id ??
+    state.stations[0]?.id ??
+    'pos-f';
   const maxTrips = Math.max(1, ...state.stations.map((station) => station.trips));
   const activeStationsCount = state.stations.filter((station) => isStationActive(station)).length;
   const issueCount = openTickets.length + suspendedStudents.length;
@@ -94,7 +116,7 @@ export function AdminDashboard({
     const res = onGrantOfficerByEmail({
       name: grantName,
       email: grantEmail,
-      stationId: grantStationId,
+      stationId: defaultOfficerStationId,
       deviceName: 'Perangkat Petugas',
     });
     if (!res.ok) {
@@ -405,25 +427,6 @@ export function AdminDashboard({
                 />
               </div>
 
-              <div className="field-group">
-                <label className="field-label" htmlFor="grantOfficerStation">
-                  Penugasan Pos Penjaga
-                </label>
-                <select
-                  id="grantOfficerStation"
-                  className="select"
-                  value={grantStationId}
-                  onChange={(ev) => setGrantStationId(ev.target.value)}
-                >
-                  {state.stations.map((station) => (
-                    <option key={station.id} value={station.id}>
-                      {station.name}
-                      {isStationActive(station) ? '' : ' (Nonaktif)'}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
               {grantError ? (
                 <div className="alert-banner alert-negative" style={{ marginBottom: 12 }}>
                   {grantError}
@@ -437,71 +440,122 @@ export function AdminDashboard({
             </form>
 
             <div className="card-divider">
-              <h4 style={{ margin: '0 0 6px', fontSize: 13.5, fontWeight: 700 }}>
-                Promote / Angkat Akun User Jadi Penjaga Pos
-              </h4>
-              <p className="muted" style={{ margin: '0 0 10px', fontSize: 12 }}>
-                Angkat user terdaftar menjadi Penjaga Pos untuk pos yang dipilih:
-              </p>
-              {promotableUsers.length === 0 ? (
-                <p className="muted" style={{ margin: 0, fontSize: 12 }}>
-                  Semua akun terdaftar sudah menjadi petugas pos aktif.
-                </p>
-              ) : (
-                <div className="list-stack" style={{ gap: 8 }}>
-                  {promotableUsers.map((user) => {
-                    const targetStation = promoteStationMap[user.id] ?? 'pos-f';
-                    return (
-                      <div
-                        key={user.id}
-                        className="list-row"
-                        style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}
-                      >
-                        <div>
-                          <div className="list-row-title">{user.name}</div>
-                          <div className="list-row-sub mono">
-                            {user.email} · NIM {user.nim}
-                          </div>
-                        </div>
-                        <div className="access-action-row">
-                          <select
-                            className="select select-compact"
-                            aria-label={`Pilih pos promote ${user.name}`}
-                            value={targetStation}
-                            onChange={(ev) =>
-                              setPromoteStationMap((prev) => ({
-                                ...prev,
-                                [user.id]: ev.target.value,
-                              }))
-                            }
-                          >
-                            {state.stations.map((station) => (
-                              <option key={station.id} value={station.id}>
-                                {station.name}
-                              </option>
-                            ))}
-                          </select>
-                          <button
-                            type="button"
-                            className="btn btn-primary btn-sm"
-                            onClick={() =>
-                              onGrantOfficerByEmail({
-                                name: user.name,
-                                email: user.email,
-                                stationId: targetStation,
-                                deviceName: 'Perangkat Petugas',
-                              })
-                            }
-                          >
-                            <ShieldCheck className="icon" aria-hidden="true" />
-                            <span>Angkat Jadi Penjaga Pos</span>
-                          </button>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                }}
+              >
+                <div>
+                  <h4 style={{ margin: '0 0 2px', fontSize: 13.5, fontWeight: 700 }}>
+                    Promote / Angkat Akun User Jadi Penjaga Pos
+                  </h4>
+                  <p className="muted" style={{ margin: 0, fontSize: 12 }}>
+                    {promotableUsers.length} akun tersedia · penugasan pos diatur setelah diangkat
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  aria-expanded={promoteOpen}
+                  onClick={() => setPromoteOpen((prev) => !prev)}
+                >
+                  <span>{promoteOpen ? 'Tutup' : 'Buka'}</span>
+                  <ChevronDown
+                    size={15}
+                    style={{
+                      transform: promoteOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                      transition: 'transform 160ms var(--ease)',
+                    }}
+                    aria-hidden="true"
+                  />
+                </button>
+              </div>
+
+              {promoteOpen ? (
+                <div style={{ marginTop: 12 }}>
+                  {promotableUsers.length === 0 ? (
+                    <p className="muted" style={{ margin: 0, fontSize: 12 }}>
+                      Semua akun terdaftar sudah menjadi petugas pos aktif.
+                    </p>
+                  ) : (
+                    <>
+                      <div className="field-group" style={{ marginBottom: 10 }}>
+                        <div style={{ position: 'relative' }}>
+                          <Search
+                            size={15}
+                            aria-hidden="true"
+                            style={{
+                              position: 'absolute',
+                              left: 11,
+                              top: '50%',
+                              transform: 'translateY(-50%)',
+                              color: 'var(--ink-muted)',
+                              pointerEvents: 'none',
+                            }}
+                          />
+                          <input
+                            id="promoteUserSearch"
+                            className="input"
+                            type="search"
+                            aria-label="Cari nama atau email akun"
+                            placeholder="Cari nama, email, atau NIM..."
+                            value={promoteSearch}
+                            onChange={(ev) => setPromoteSearch(ev.target.value)}
+                            style={{ paddingLeft: 34 }}
+                          />
                         </div>
                       </div>
-                    );
-                  })}
+
+                      {filteredPromotableUsers.length === 0 ? (
+                        <p className="muted" style={{ margin: 0, fontSize: 12 }}>
+                          Tidak ada akun yang cocok dengan &ldquo;{promoteSearch.trim()}&rdquo;.
+                        </p>
+                      ) : (
+                        <div className="list-stack" style={{ gap: 8 }}>
+                          {filteredPromotableUsers.map((user) => (
+                            <div
+                              key={user.id}
+                              className="list-row"
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                gap: 10,
+                                flexWrap: 'wrap',
+                              }}
+                            >
+                              <div style={{ minWidth: 0 }}>
+                                <div className="list-row-title">{user.name}</div>
+                                <div className="list-row-sub mono">
+                                  {user.email} · NIM {user.nim}
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                className="btn btn-primary btn-sm"
+                                onClick={() =>
+                                  onGrantOfficerByEmail({
+                                    name: user.name,
+                                    email: user.email,
+                                    stationId: defaultOfficerStationId,
+                                    deviceName: 'Perangkat Petugas',
+                                  })
+                                }
+                              >
+                                <ShieldCheck className="icon" aria-hidden="true" />
+                                <span>Angkat Jadi Penjaga Pos</span>
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  )}
                 </div>
-              )}
+              ) : null}
             </div>
 
             <div className="card-divider">
@@ -881,18 +935,6 @@ export function AdminDashboard({
 
       {activeTab === 'iot' ? (
         <>
-          <div
-            className="alert-banner alert-accent flex-gap"
-            style={{ marginBottom: 14, flexWrap: 'nowrap', alignItems: 'flex-start' }}
-          >
-            <Cpu className="icon" aria-hidden="true" style={{ marginTop: 2 }} />
-            <span>
-              <strong>Tahap 2 Smart-Lock IoT:</strong> ESP32 + RFID PN532 13,56 MHz +
-              Solenoid 12V DC. Perangkat tetap dilengkapi kunci manual darurat saat daya
-              padam.
-            </span>
-          </div>
-
           <div className="card">
             <div className="card-header">
               <div>
