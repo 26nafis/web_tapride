@@ -31,6 +31,8 @@ export function CameraQrModal({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const submittedRef = useRef(false);
+  const onSubmitTokenRef = useRef(onSubmitToken);
+  onSubmitTokenRef.current = onSubmitToken;
 
   useEffect(() => {
     let cancelled = false;
@@ -108,7 +110,7 @@ export function CameraQrModal({
           if (decoded && decoded.data) {
             submittedRef.current = true;
             stopStream();
-            onSubmitToken(decoded.data, 'qr');
+            onSubmitTokenRef.current(decoded.data, 'qr');
           }
         }, 200);
       } catch {
@@ -126,7 +128,7 @@ export function CameraQrModal({
       cancelled = true;
       stopStream();
     };
-  }, [onSubmitToken]);
+  }, []);
 
   const handleQuickScan = () => {
     submittedRef.current = true;
