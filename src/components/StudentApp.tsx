@@ -589,7 +589,6 @@ export function StudentApp({
               <h3 className="card-title">Cek Sepeda</h3>
               <p className="card-desc">Jumlah unit yang tersedia dan siap dipinjam</p>
             </div>
-            <span className="badge badge-neutral tabular">{activeStations.length} pos aktif</span>
           </div>
           <div className="stock-summary-strip">
             <div className="stock-metric">
