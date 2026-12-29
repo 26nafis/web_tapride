@@ -176,14 +176,16 @@ describe('QR utilities and formatting', () => {
     expect(formatQrTokenInput('p1')).toBe('P1');
   });
 
-  it('extracts tokens from prefixed scan payloads and raw tokens', () => {
+  it('extracts tokens from URL qr payloads, prefixed scan payloads, and raw tokens', () => {
+    expect(extractTokenFromScan('https://tapride-umy.vercel.app/?qr=P1-84K9')).toBe('P1-84K9');
     expect(extractTokenFromScan('TAPRIDE:p184k9')).toBe('P1-84K9');
     expect(extractTokenFromScan('P2-52V4')).toBe('P2-52V4');
   });
 
-  it('builds QR payloads containing the canonical token', () => {
-    const payload = buildQrPayload('pos-f', 'P1-84K9');
-    expect(payload).toContain('P1-84K9');
+  it('builds QR payloads as a scannable web URL containing the canonical token', () => {
+    const payload = buildQrPayload('pos-f', 'P1-84K9', 'https://tapride-umy.vercel.app');
+    expect(payload).toBe('https://tapride-umy.vercel.app/?qr=P1-84K9');
+    expect(extractTokenFromScan(payload)).toBe('P1-84K9');
   });
 
   it('generates random tokens in the unambiguous alphabet', () => {

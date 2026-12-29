@@ -26,20 +26,42 @@ export function generateRandomToken(stationCode: string): string {
   return `${prefix}-${code}`;
 }
 
-export function buildQrPayload(stationId: string, token: string): string {
-  const stationKey = stationId.trim();
+const DEFAULT_PUBLIC_ORIGIN = 'https://tapride-umy.vercel.app';
+
+export function buildQrPayload(stationId: string, token: string, baseUrl?: string): string {
   const formattedToken = formatQrTokenInput(token);
+  const resolvedOrigin = (() => {
+    if (baseUrl && /^https?:\/\//i.test(baseUrl.trim())) {
+      return baseUrl.trim().replace(/\/+$/, '');
+    }
+    if (typeof window !== 'undefined' && /^https?:/i.test(window.location.origin)) {
+      return window.location.origin.replace(/\/+$/, '');
+    }
+    return DEFAULT_PUBLIC_ORIGIN;
+  })();
 
-  // Payload QR sengaja seragam antar pos; stationKey dipakai untuk validasi dasar.
-  if (stationKey.length === 0) {
-    return `TAPRIDE:${formattedToken}`;
-  }
-
-  return `TAPRIDE:${formattedToken}`;
+  void stationId;
+  return `${resolvedOrigin}/?qr=${encodeURIComponent(formattedToken)}`;
 }
 
 export function extractTokenFromScan(rawScan: string): string {
   const normalized = String(rawScan ?? '').trim();
+  if (!normalized) return '';
+
+  if (/^https?:\/\//i.test(normalized) || normalized.includes('qr=')) {
+    try {
+      const parsed = /^https?:\/\//i.test(normalized)
+        ? new URL(normalized)
+        : new URL(normalized, DEFAULT_PUBLIC_ORIGIN);
+      const qrParam = parsed.searchParams.get('qr');
+      if (qrParam) {
+        return formatQrTokenInput(qrParam);
+      }
+    } catch {
+      // Fall back to prefix/raw token parsing
+    }
+  }
+
   const withoutPrefix = normalized.replace(/^TAPRIDE\s*:\s*/i, '');
   return formatQrTokenInput(withoutPrefix);
 }

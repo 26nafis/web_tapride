@@ -115,14 +115,27 @@ function saveStoredAdminSession(account: { name: string; email: string } | null)
 function readInitialRoute(): {
   isAdminRoute: boolean;
   phase: ImplementationPhase | null;
+  qrToken: string | null;
 } {
   const sp = new URLSearchParams(window.location.search);
   const p = sp.get('phase');
+  const qr = sp.get('qr')?.trim() || null;
   const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
   const adminPath = getConfiguredAdminPath();
   const isAdminRoute = Boolean(adminPath && path === adminPath);
   const phase: ImplementationPhase | null = p === 'pilot' || p === 'iot' ? p : null;
-  return { isAdminRoute, phase };
+  return { isAdminRoute, phase, qrToken: qr };
+}
+
+function isStudentSessionStored(): boolean {
+  try {
+    const raw = window.localStorage.getItem('tapride_mobile_session_v1');
+    if (!raw) return false;
+    const parsed = JSON.parse(raw) as { kind?: unknown };
+    return parsed?.kind === 'student';
+  } catch {
+    return false;
+  }
 }
 
 export function App() {
@@ -166,6 +179,10 @@ export function App() {
   const [adminSubmitting, setAdminSubmitting] = useState(false);
   const [adminLoginError, setAdminLoginError] = useState('');
   const [adminLogoutConfirmOpen, setAdminLogoutConfirmOpen] = useState(false);
+  const [pendingQrToken, setPendingQrToken] = useState<string | null>(() =>
+    initialRoute.isAdminRoute ? null : initialRoute.qrToken,
+  );
+  const [syncReady, setSyncReady] = useState(false);
 
   const isStandaloneMobile = view !== 'admin';
 
@@ -186,6 +203,7 @@ export function App() {
   useEffect(() => {
     const bridge = createSyncBridge(
       (remoteState) => {
+        setSyncReady(true);
         setState((prev) => {
           if (remoteState.updatedAt < prev.updatedAt) return prev;
           const normalizedStations = remoteState.stations.map((s) => ({
@@ -213,10 +231,14 @@ export function App() {
           };
         });
       },
-      () => {},
+      () => {
+        setSyncReady(true);
+      },
     );
     syncRef.current = bridge;
+    const fallbackTimer = window.setTimeout(() => setSyncReady(true), 1200);
     return () => {
+      window.clearTimeout(fallbackTimer);
       bridge.close();
       syncRef.current = null;
       if (toastTimerRef.current !== null) {
@@ -241,6 +263,19 @@ export function App() {
   useEffect(() => {
     saveStoredValue(OFFICER_TAB_KEY, officerTab);
   }, [officerTab]);
+
+  useEffect(() => {
+    if (!initialRoute.qrToken) return;
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('qr')) {
+        url.searchParams.delete('qr');
+        window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+      }
+    } catch {
+      // Ignore history errors
+    }
+  }, [initialRoute.qrToken]);
 
   useEffect(() => {
     saveStoredValue(ADMIN_TAB_KEY, adminTab);
@@ -311,6 +346,14 @@ export function App() {
     },
     [commitState, showToast, state],
   );
+
+  useEffect(() => {
+    if (!pendingQrToken || !syncReady || view === 'admin') return;
+    if (!isStudentSessionStored()) return;
+    setPendingQrToken(null);
+    handleScanToken(pendingQrToken, 'qr');
+    setStudentTab('borrow');
+  }, [pendingQrToken, syncReady, view, state.activeStudentId, state.loggedOut, handleScanToken]);
 
   const handleCancelScanState = useCallback(() => {
     commitState(clearScanState(state));
