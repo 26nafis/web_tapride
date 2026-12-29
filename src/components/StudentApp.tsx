@@ -573,6 +573,7 @@ export function StudentApp({
     const phaseStations =
       state.phase === 'pilot' ? state.stations.filter((s) => s.pilot) : state.stations;
     const activeStations = phaseStations.filter((s) => s.active !== false);
+    const deactivatedStations = phaseStations.filter((s) => s.active === false);
     const expansionStations =
       state.phase === 'pilot' ? state.stations.filter((s) => !s.pilot) : [];
     const totalReady = activeStations.reduce(
@@ -603,40 +604,61 @@ export function StudentApp({
         </div>
 
         <div className="stock-section-label">
-          {state.phase === 'pilot' ? 'Pos uji coba' : 'Seluruh pos kampus'}
+          {state.phase === 'pilot' ? 'Pos uji coba aktif' : 'Seluruh pos aktif'}
         </div>
 
-        {phaseStations.map((s) => {
-          const isOff = s.active === false;
-          const readyCount = isOff ? 0 : getStationReadyDisplayCount(state, s);
-          const pct = isOff ? 0 : Math.min(100, Math.round((readyCount / s.totalFleet) * 100));
-          return (
-            <div key={s.id} className={`stock-station-card${isOff ? ' off' : ''}`}>
-              <div className="stock-station-top">
-                <div>
-                  <span className="stock-station-code">{s.code}</span>
-                  <div className="stock-station-name">{s.shortName}</div>
-                </div>
-                {isOff ? (
-                  <span className="badge">Nonaktif</span>
-                ) : (
+        {activeStations.length === 0 ? (
+          <div className="phone-card">
+            <p className="muted" style={{ margin: 0, textAlign: 'center', fontSize: 13 }}>
+              Belum ada pos sepeda yang aktif saat ini.
+            </p>
+          </div>
+        ) : (
+          activeStations.map((s) => {
+            const readyCount = getStationReadyDisplayCount(state, s);
+            const pct = Math.min(100, Math.round((readyCount / s.totalFleet) * 100));
+            return (
+              <div key={s.id} className="stock-station-card">
+                <div className="stock-station-top">
+                  <div>
+                    <span className="stock-station-code">{s.code}</span>
+                    <div className="stock-station-name">{s.shortName}</div>
+                  </div>
                   <div className="stock-ready-hero">
                     <span className="stock-ready-num tabular">{readyCount}</span>
                     <span className="stock-ready-unit">siap dipinjam</span>
                   </div>
-                )}
+                </div>
+                <div className="stock-bar-track">
+                  <div className="stock-bar-fill" style={{ width: `${pct}%` }} />
+                </div>
               </div>
-              <div className="stock-bar-track">
-                <div className="stock-bar-fill" style={{ width: `${pct}%` }} />
-              </div>
-              {isOff ? (
+            );
+          })
+        )}
+
+        {deactivatedStations.length > 0 && (
+          <>
+            <div className="stock-section-label">Pos nonaktif</div>
+            {deactivatedStations.map((s) => (
+              <div key={s.id} className="stock-station-card off">
+                <div className="stock-station-top">
+                  <div>
+                    <span className="stock-station-code">{s.code}</span>
+                    <div className="stock-station-name">{s.shortName}</div>
+                  </div>
+                  <span className="badge">Nonaktif</span>
+                </div>
+                <div className="stock-bar-track">
+                  <div className="stock-bar-fill" style={{ width: '0%' }} />
+                </div>
                 <div style={{ fontSize: 11.5, marginTop: 6, color: '#8f9e96' }}>
                   Pos dimatikan sementara oleh Admin
                 </div>
-              ) : null}
-            </div>
-          );
-        })}
+              </div>
+            ))}
+          </>
+        )}
 
         {expansionStations.length > 0 && (
           <>
