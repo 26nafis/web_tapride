@@ -845,4 +845,27 @@ describe('station active/inactive toggle & cross-role enforcement', () => {
     expect(res.ok).toBe(false);
     expect(res.code).toBe('STATION_NOT_FOUND');
   });
+
+  it('enforces single-use QR across users, records consumed token, and does not advance updatedAt on idle countdown ticks', () => {
+    const initial = setPhase(createInitialState(), 'iot');
+    const oldToken = initial.qrTokens['pos-f'].token;
+    const beforeUpdatedAt = initial.updatedAt;
+
+    const ticked = tickQrCountdown(initial);
+    expect(ticked.qrSecondsLeft).toBe(initial.qrSecondsLeft - 1);
+    expect(ticked.updatedAt).toBe(beforeUpdatedAt);
+
+    const firstScan = validateAndConsumeScan(ticked, oldToken, 'qr');
+    expect(firstScan.ok).toBe(true);
+    const newToken = firstScan.state.qrTokens['pos-f'].token;
+    expect(newToken).not.toBe(oldToken);
+    expect(firstScan.state.consumedQrTokens).toContain(oldToken);
+
+    // Second user attempting to reuse the same oldToken is rejected
+    const secondUserState = loginPresetStudent(firstScan.state, 'm2').state;
+    const secondScan = validateAndConsumeScan(secondUserState, oldToken, 'qr');
+    expect(secondScan.ok).toBe(false);
+    expect(secondScan.code).toBe('INVALID_TOKEN');
+    expect(secondScan.message).toContain('sudah terpakai');
+  });
 });

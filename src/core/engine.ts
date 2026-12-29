@@ -694,6 +694,17 @@ export function logoutStudent(state: TapRideState, now?: Date): TapRideState {
   };
 }
 
+function appendConsumedToken(
+  existing: readonly string[] | undefined,
+  token: string,
+): string[] {
+  const prev = Array.isArray(existing) ? existing : [];
+  if (prev.includes(token)) {
+    return [...prev.slice(-59)];
+  }
+  return [...prev.slice(-59), token];
+}
+
 export function tickQrCountdown(state: TapRideState, now?: Date): TapRideState {
   const nowMs = (now ?? new Date()).getTime();
   const remaining = state.qrSecondsLeft - 1;
@@ -702,7 +713,6 @@ export function tickQrCountdown(state: TapRideState, now?: Date): TapRideState {
     return {
       ...state,
       qrSecondsLeft: remaining,
-      updatedAt: nowMs,
     };
   }
 
@@ -745,10 +755,16 @@ export function rotateStationQr(
     return state;
   }
 
+  const previousToken = state.qrTokens[stationId]?.token;
   const qrTokens = rotateQrEntries(state, [{ stationId, consumed }]);
+  const consumedQrTokens =
+    consumed && previousToken
+      ? appendConsumedToken(state.consumedQrTokens, previousToken)
+      : state.consumedQrTokens;
   return {
     ...state,
     qrTokens,
+    consumedQrTokens,
     qrSecondsLeft: consumed ? 30 : state.qrSecondsLeft,
     updatedAt: (now ?? new Date()).getTime(),
   };
@@ -811,6 +827,14 @@ export function validateAndConsumeScan(
     usedToken = `RFID-${student.nim.slice(-4)}`;
   } else {
     const formattedToken = extractTokenFromScan(rawToken);
+    if (state.consumedQrTokens?.includes(formattedToken)) {
+      return fail(
+        state,
+        'Kode QR sudah terpakai oleh pengguna lain. Silakan scan QR terbaru.',
+        'INVALID_TOKEN',
+      );
+    }
+
     matchedStation = visibleStations.find(
       (station) => state.qrTokens[station.id]?.token === formattedToken,
     );
@@ -876,6 +900,9 @@ export function validateAndConsumeScan(
     const qrTokens = isRfidReturn
       ? state.qrTokens
       : rotateQrEntries(state, [{ stationId: matched.id, consumed: true }]);
+    const consumedQrTokens = isRfidReturn
+      ? state.consumedQrTokens
+      : appendConsumedToken(state.consumedQrTokens, usedToken);
 
     const nextState: TapRideState = {
       ...state,
@@ -883,6 +910,7 @@ export function validateAndConsumeScan(
       history: [historyEntry, ...state.history],
       activeLoans: state.activeLoans.filter((loan) => loan.id !== existingLoan.id),
       qrTokens,
+      consumedQrTokens,
       qrSecondsLeft: isRfidReturn ? state.qrSecondsLeft : 30,
       scannedStationId: null,
       scannedToken: null,
@@ -901,10 +929,14 @@ export function validateAndConsumeScan(
   const qrTokens = isRfidBorrow
     ? state.qrTokens
     : rotateQrEntries(state, [{ stationId: matched.id, consumed: true }]);
+  const consumedQrTokens = isRfidBorrow
+    ? state.consumedQrTokens
+    : appendConsumedToken(state.consumedQrTokens, usedToken);
 
   const nextState: TapRideState = {
     ...state,
     qrTokens,
+    consumedQrTokens,
     qrSecondsLeft: isRfidBorrow ? state.qrSecondsLeft : 30,
     activeStationId: matched.id,
     scannedStationId: matched.id,

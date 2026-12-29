@@ -140,6 +140,7 @@ export interface TapRideState {
   scannedToken: string | null;
   qrSecondsLeft: number;
   qrTokens: Record<string, QrTokenEntry>;
+  consumedQrTokens?: string[];
   students: Student[];
   officerAccess?: OfficerAccessEntry[];
   stations: Station[];

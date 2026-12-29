@@ -198,9 +198,16 @@ export function App() {
             ? normalizedStations.find((s) => s.id === prev.scannedStationId)
             : null;
           const keepScan = Boolean(scannedStation && scannedStation.active !== false);
+          const mergedConsumed = Array.from(
+            new Set([
+              ...(prev.consumedQrTokens ?? []),
+              ...(remoteState.consumedQrTokens ?? []),
+            ]),
+          ).slice(-60);
           return {
             ...remoteState,
             stations: normalizedStations,
+            consumedQrTokens: mergedConsumed,
             activeStudentId: prev.activeStudentId,
             loggedOut: prev.loggedOut,
             scannedStationId: keepScan ? prev.scannedStationId : null,
@@ -294,9 +301,17 @@ export function App() {
   );
 
   const handleScanToken = useCallback(
-    (rawToken: string, method: 'qr' | 'rfid' = 'qr', targetStationId?: string) =>
-      handleAction(validateAndConsumeScan(state, rawToken, method, targetStationId)),
-    [handleAction, state],
+    (rawToken: string, method: 'qr' | 'rfid' = 'qr', targetStationId?: string) => {
+      const res = validateAndConsumeScan(state, rawToken, method, targetStationId);
+      if (res.state !== state) {
+        commitState(res.state, { force: res.ok && method === 'qr' });
+      }
+      if (res.message) {
+        showToast(res.message);
+      }
+      return res;
+    },
+    [commitState, showToast, state],
   );
 
   const handleCancelScanState = useCallback(() => {
