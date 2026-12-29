@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Bike,
   Check,
+  ChevronDown,
   ClipboardCheck,
   Lock,
   LogOut,
@@ -73,6 +74,7 @@ export function OfficerConsole({
   const [qrLoading, setQrLoading] = useState(true);
   const [qrError, setQrError] = useState(false);
   const [rotated, setRotated] = useState(false);
+  const [expandedHistoryIds, setExpandedHistoryIds] = useState<Record<string, boolean>>({});
   const prevTokenRef = useRef<string | null>(null);
 
   // Elastic rubber-band scroll (mirrors StudentApp.tsx; zero React state updates while scrolling)
@@ -617,9 +619,7 @@ export function OfficerConsole({
                     <div className="card-header" style={{ marginBottom: 0 }}>
                       <div>
                         <h3 className="card-title">Riwayat transaksi pos</h3>
-                        <p className="card-desc">
-                          Catatan peminjaman selesai dan pengembalian terverifikasi
-                        </p>
+                        <p className="card-desc">Ketuk transaksi untuk melihat rincian</p>
                       </div>
                       <span className="badge badge-neutral tabular">
                         {state.history.length} tercatat
@@ -635,49 +635,82 @@ export function OfficerConsole({
                       </p>
                     </div>
                   ) : (
-                    state.history.map((entry) => (
-                      <div className="card officer-mobile-card" key={entry.id}>
-                        <div className="officer-card-row">
-                          <div className="officer-card-title">{entry.route}</div>
-                          <span
-                            className={`badge ${
-                              entry.result === 'Selesai' ? 'badge-positive' : 'badge-negative'
-                            }`}
+                    state.history.map((entry) => {
+                      const isOpen = !!expandedHistoryIds[entry.id];
+                      return (
+                        <div className="history-detail-card" key={entry.id}>
+                          <button
+                            type="button"
+                            className="history-toggle-btn"
+                            aria-expanded={isOpen}
+                            onClick={() =>
+                              setExpandedHistoryIds((prev) => ({
+                                ...prev,
+                                [entry.id]: !prev[entry.id],
+                              }))
+                            }
                           >
-                            {entry.result}
-                          </span>
-                        </div>
-                        <div className="officer-card-meta">
-                          Unit <strong className="mono">{entry.bikeId}</strong> ·{' '}
-                          {entry.studentName} (<span className="mono">{entry.nim}</span>)
-                        </div>
-                        <div className="officer-history-meta">
-                          <div>
-                            <span>Waktu:</span> {entry.startedAt || '-'} →{' '}
-                            {entry.returnedAt || '-'}
-                          </div>
-                          <div>
-                            <span>Durasi:</span> {entry.duration}
-                          </div>
-                          <div>
-                            <span>Metode:</span> {entry.borrowMethod || 'QR Dinamis Pos'} /{' '}
-                            {entry.returnMethod}
-                          </div>
-                          <div>
-                            <span>Token:</span>{' '}
-                            <span className="mono">{entry.tokenUsed || '-'}</span>
-                          </div>
-                          <div>
-                            <span>Verifikasi:</span> {entry.verifiedBy || '-'}
-                          </div>
-                          {entry.note ? (
-                            <div>
-                              <span>Catatan:</span> {entry.note}
+                            <div style={{ minWidth: 0 }}>
+                              <div className="history-route">{entry.route}</div>
+                              <div className="history-summary-meta">
+                                <span className="mono">{entry.bikeId}</span> · {entry.studentName} ·{' '}
+                                {entry.duration}
+                              </div>
+                            </div>
+                            <div className="history-toggle-right">
+                              <span
+                                className={`badge ${
+                                  entry.result === 'Selesai' ? 'badge-positive' : 'badge-negative'
+                                }`}
+                              >
+                                {entry.result}
+                              </span>
+                              <ChevronDown
+                                size={16}
+                                style={{
+                                  transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                                  transition: 'transform 160ms var(--ease)',
+                                  color: 'var(--ink-muted)',
+                                }}
+                                aria-hidden="true"
+                              />
+                            </div>
+                          </button>
+
+                          {isOpen ? (
+                            <div className="officer-history-meta" style={{ marginTop: 10 }}>
+                              <div>
+                                <span>Peminjam:</span> {entry.studentName} (
+                                <span className="mono">{entry.nim}</span>)
+                              </div>
+                              <div>
+                                <span>Waktu:</span> {entry.startedAt || '-'} →{' '}
+                                {entry.returnedAt || '-'}
+                              </div>
+                              <div>
+                                <span>Durasi:</span> {entry.duration}
+                              </div>
+                              <div>
+                                <span>Metode:</span> {entry.borrowMethod || 'QR Dinamis Pos'} /{' '}
+                                {entry.returnMethod}
+                              </div>
+                              <div>
+                                <span>Token:</span>{' '}
+                                <span className="mono">{entry.tokenUsed || '-'}</span>
+                              </div>
+                              <div>
+                                <span>Verifikasi:</span> {entry.verifiedBy || '-'}
+                              </div>
+                              {entry.note ? (
+                                <div>
+                                  <span>Catatan:</span> {entry.note}
+                                </div>
+                              ) : null}
                             </div>
                           ) : null}
                         </div>
-                      </div>
-                    ))
+                      );
+                    })
                   )}
                 </>
               ) : null}
