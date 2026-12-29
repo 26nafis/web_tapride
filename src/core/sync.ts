@@ -73,12 +73,14 @@ export function clearPersistedState(): void {
 
 export interface SyncBridge {
   publish: (state: TapRideState, options?: { force?: boolean }) => void;
+  refreshNow: () => Promise<void>;
   close: () => void;
 }
 
 export function createSyncBridge(
   onRemoteState: (state: TapRideState) => void,
   onModeChange: (mode: SyncMode) => void,
+  onBootstrapDone?: () => void,
 ): SyncBridge {
   let closed = false;
   let remoteAvailable = false;
@@ -116,13 +118,12 @@ export function createSyncBridge(
       const payload = (await res.json()) as RemoteStatePayload;
       if (closed) return null;
 
-      const isCloud = Boolean(payload.storage || isVercelHost);
-      const mode: SyncMode = payload.storage === 'supabase' ? 'supabase' : isCloud ? 'cloud' : 'lan';
-      onModeChange(mode);
-
       if (payload.state && typeof payload.state.updatedAt === 'number') {
         applyRemote(payload.state);
       }
+      const isCloud = Boolean(payload.storage || isVercelHost);
+      const mode: SyncMode = payload.storage === 'supabase' ? 'supabase' : isCloud ? 'cloud' : 'lan';
+      onModeChange(mode);
       return payload;
     } catch {
       // Transient poll error; keep retrying softly
@@ -145,40 +146,50 @@ export function createSyncBridge(
   document.addEventListener('visibilitychange', handleVisibilityChange);
 
   const bootstrapRemote = async () => {
-    const payload = await fetchRemoteState();
-    if (closed || !payload) return;
+    try {
+      const payload = await fetchRemoteState();
+      if (closed || !payload) return;
 
-    remoteAvailable = true;
+      remoteAvailable = true;
 
-    // Vercel serverless uses polling; local LAN Node server uses SSE.
-    if (Boolean(payload.storage || isVercelHost)) {
-      startPolling();
-    } else if (typeof EventSource !== 'undefined' && eventsEndpoint) {
-      es = new EventSource(eventsEndpoint);
-      es.onmessage = (ev) => {
-        if (closed) return;
-        try {
-          const incoming = JSON.parse(ev.data) as TapRideState;
-          if (incoming && typeof incoming.updatedAt === 'number') {
-            applyRemote(incoming);
-          }
-        } catch {
-          // Ignore malformed event
-        }
-      };
-      es.onerror = () => {
-        if (closed) return;
-        es?.close();
-        es = null;
+      // Vercel serverless uses polling; local LAN Node server uses SSE.
+      if (Boolean(payload.storage || isVercelHost)) {
         startPolling();
-      };
-    } else {
-      startPolling();
+      } else if (typeof EventSource !== 'undefined' && eventsEndpoint) {
+        es = new EventSource(eventsEndpoint);
+        es.onmessage = (ev) => {
+          if (closed) return;
+          try {
+            const incoming = JSON.parse(ev.data) as TapRideState;
+            if (incoming && typeof incoming.updatedAt === 'number') {
+              applyRemote(incoming);
+            }
+          } catch {
+            // Ignore malformed event
+          }
+        };
+        es.onerror = () => {
+          if (closed) return;
+          es?.close();
+          es = null;
+          startPolling();
+        };
+      } else {
+        startPolling();
+      }
+    } finally {
+      if (!closed) {
+        onBootstrapDone?.();
+      }
     }
   };
 
   if (stateEndpoint) {
     void bootstrapRemote();
+  } else {
+    queueMicrotask(() => {
+      if (!closed) onBootstrapDone?.();
+    });
   }
 
   const setupRealtime = () => {
@@ -243,6 +254,11 @@ export function createSyncBridge(
         }).catch(() => {
           // Transient network error; keep remoteAvailable so later publishes and polls recover.
         });
+      }
+    },
+    async refreshNow() {
+      if (!closed && stateEndpoint) {
+        await fetchRemoteState();
       }
     },
     close() {

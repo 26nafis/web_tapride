@@ -71,6 +71,8 @@ export interface Bike {
 export interface QrTokenEntry {
   token: string;
   usedCount: number;
+  previousToken?: string | null;
+  previousValidUntil?: number | null;
 }
 
 export interface ActiveLoan {

@@ -870,4 +870,63 @@ describe('station active/inactive toggle & cross-role enforcement', () => {
     expect(secondScan.code).toBe('INVALID_TOKEN');
     expect(secondScan.message).toContain('sudah terpakai');
   });
+
+  it('supports native camera URL deep-link (?qr=) for both borrow and return with single-use rotation', () => {
+    const initial = loginStudentWithoutLoan(setPhase(createInitialState(), 'iot'));
+    const borrowToken = initial.qrTokens['pos-f'].token;
+    const borrowPayload = buildQrPayload('pos-f', borrowToken, 'https://tapride-umy.vercel.app');
+
+    const borrowScan = validateAndConsumeScan(initial, borrowPayload, 'qr');
+    expect(borrowScan.ok).toBe(true);
+    expect(borrowScan.code).toBe('SCANNED_FOR_BORROW');
+    expect(borrowScan.state.qrTokens['pos-f'].token).not.toBe(borrowToken);
+    expect(borrowScan.state.consumedQrTokens).toContain(borrowToken);
+
+    const readyBike = getReadyBikesAtStation(borrowScan.state, 'pos-f')[0];
+    expect(readyBike).toBeDefined();
+    const borrowed = borrowBike(borrowScan.state, readyBike.id, true);
+    expect(borrowed.ok).toBe(true);
+
+    const returnToken = borrowed.state.qrTokens['pos-p'].token;
+    const returnPayload = buildQrPayload('pos-p', returnToken, 'https://tapride-umy.vercel.app');
+    const returnScan = validateAndConsumeScan(borrowed.state, returnPayload, 'qr');
+    expect(returnScan.ok).toBe(true);
+    expect(returnScan.code).toBe('RETURNED');
+    expect(returnScan.state.qrTokens['pos-p'].token).not.toBe(returnToken);
+    expect(returnScan.state.consumedQrTokens).toContain(returnToken);
+  });
+
+  it('allows unconsumed 30-second countdown rollover grace for 12s while blocking replay and expiry', () => {
+    const t0 = new Date('2026-12-29T09:00:00.000Z');
+    const initial = loginStudentWithoutLoan(setPhase(createInitialState(t0), 'iot', t0));
+    const oldToken = initial.qrTokens['pos-f'].token;
+    const nearExpiry: TapRideState = {
+      ...initial,
+      qrSecondsLeft: 1,
+      qrTokens: structuredClone(initial.qrTokens),
+    };
+
+    const rolled = tickQrCountdown(nearExpiry, t0);
+    expect(rolled.qrTokens['pos-f'].token).not.toBe(oldToken);
+    expect(rolled.qrTokens['pos-f'].previousToken).toBe(oldToken);
+
+    // Accepted once within the 12s grace window
+    const withinGrace = new Date(t0.getTime() + 8_000);
+    const firstScan = validateAndConsumeScan(rolled, oldToken, 'qr', undefined, withinGrace);
+    expect(firstScan.ok).toBe(true);
+    expect(firstScan.state.consumedQrTokens).toContain(oldToken);
+
+    // Immediately rejected for a second user (strict single-use anti-replay)
+    const secondUser = loginPresetStudent(firstScan.state, 'm2', withinGrace).state;
+    const replayScan = validateAndConsumeScan(secondUser, oldToken, 'qr', undefined, withinGrace);
+    expect(replayScan.ok).toBe(false);
+    expect(replayScan.code).toBe('INVALID_TOKEN');
+    expect(replayScan.message).toContain('sudah terpakai');
+
+    // Rejected once the 12s grace window has elapsed (even if unconsumed)
+    const afterGrace = new Date(t0.getTime() + 13_000);
+    const expiredScan = validateAndConsumeScan(rolled, oldToken, 'qr', undefined, afterGrace);
+    expect(expiredScan.ok).toBe(false);
+    expect(expiredScan.code).toBe('INVALID_TOKEN');
+  });
 });

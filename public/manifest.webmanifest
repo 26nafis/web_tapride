@@ -1,14 +1,22 @@
 {
+  "id": "./",
   "name": "TapRide UMY",
   "short_name": "TapRide",
   "description": "Aplikasi peminjaman sepeda kampus UMY berbasis QR dinamis dan Smart-Lock modular dengan kontrol akses perangkat pos oleh admin.",
   "lang": "id",
+  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "launch_handler": {
+    "client_mode": ["navigate-existing", "auto"]
+  },
   "orientation": "portrait",
-  "theme_color": "#014028",
+  "theme_color": "#FFFFFF",
   "background_color": "#F4F6F5",
+  "categories": ["transportation", "education", "utilities"],
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "./icons/icon-192.png",

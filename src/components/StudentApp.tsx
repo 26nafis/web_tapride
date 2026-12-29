@@ -1005,7 +1005,7 @@ export function StudentApp({
 
           <button
             type="button"
-            className="bottom-nav-item"
+            className={`bottom-nav-item ${activeTab === 'history' ? 'active' : ''}`}
             aria-label="Riwayat"
             onClick={() => onTabChange('history')}
           >

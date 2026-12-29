@@ -74,9 +74,12 @@ function normalizeStationPrefix(stationId: string, state: TapRideState): string 
   return 'P1';
 }
 
+const QR_ROTATION_GRACE_MS = 12_000;
+
 function rotateQrEntries(
   state: TapRideState,
   rotations: Array<{ stationId: string; consumed: boolean }>,
+  options?: { keepPreviousUntil?: number },
 ): Record<string, QrTokenEntry> {
   const nextTokens: Record<string, QrTokenEntry> = { ...state.qrTokens };
 
@@ -84,13 +87,34 @@ function rotateQrEntries(
     const previous = nextTokens[rotation.stationId];
     const prefix = normalizeStationPrefix(rotation.stationId, state);
     const token = buildDistinctToken(prefix, previous?.token);
+    const keepGrace =
+      !rotation.consumed &&
+      typeof options?.keepPreviousUntil === 'number' &&
+      Boolean(previous?.token);
     nextTokens[rotation.stationId] = {
       token,
       usedCount: (previous?.usedCount ?? 0) + (rotation.consumed ? 1 : 0),
+      previousToken: keepGrace ? (previous?.token ?? null) : null,
+      previousValidUntil: keepGrace ? (options?.keepPreviousUntil ?? null) : null,
     };
   }
 
   return nextTokens;
+}
+
+function matchesQrEntry(
+  entry: QrTokenEntry | undefined,
+  formattedToken: string,
+  nowMs: number,
+): boolean {
+  if (!entry) return false;
+  if (entry.token === formattedToken) return true;
+  return (
+    Boolean(entry.previousToken) &&
+    entry.previousToken === formattedToken &&
+    typeof entry.previousValidUntil === 'number' &&
+    nowMs <= entry.previousValidUntil
+  );
 }
 
 function getUsedNumericSuffix(ids: string[], prefix: string): number {
@@ -726,6 +750,7 @@ export function tickQrCountdown(state: TapRideState, now?: Date): TapRideState {
       stationId,
       consumed: false,
     })),
+    { keepPreviousUntil: nowMs + QR_ROTATION_GRACE_MS },
   );
 
   return {
@@ -788,6 +813,8 @@ export function validateAndConsumeScan(
   }
 
   const visibleStations = getVisibleStations(state);
+  const nowDate = now ?? new Date();
+  const nowMs = nowDate.getTime();
   let matchedStation: Station | undefined;
   let usedToken: string;
 
@@ -836,14 +863,14 @@ export function validateAndConsumeScan(
     }
 
     matchedStation = visibleStations.find(
-      (station) => state.qrTokens[station.id]?.token === formattedToken,
+      (station) => matchesQrEntry(state.qrTokens[station.id], formattedToken, nowMs),
     );
 
     if (!matchedStation) {
       const inactiveStation = state.stations.find(
         (station) =>
           !isStationActive(station) &&
-          state.qrTokens[station.id]?.token === formattedToken,
+          matchesQrEntry(state.qrTokens[station.id], formattedToken, nowMs),
       );
       if (inactiveStation) {
         return fail(
@@ -860,8 +887,6 @@ export function validateAndConsumeScan(
   }
 
   const matched = matchedStation;
-  const nowDate = now ?? new Date();
-  const nowMs = nowDate.getTime();
   const existingLoan = getStudentActiveLoan(state, student.id);
 
   if (existingLoan) {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Eye, EyeOff, Lock, LogOut, ShieldCheck, User } from 'lucide-react';
+import { ChevronDown, Eye, EyeOff, Lock, LogOut, ShieldCheck, User } from 'lucide-react';
 import type {
   ActionResult,
   AdminTab,
@@ -127,15 +127,26 @@ function readInitialRoute(): {
   return { isAdminRoute, phase, qrToken: qr };
 }
 
-function isStudentSessionStored(): boolean {
+type StoredMobileSession =
+  | { kind: 'none' }
+  | { kind: 'student'; studentId: string }
+  | { kind: 'officer'; email: string };
+
+function readStoredMobileSession(): StoredMobileSession {
   try {
     const raw = window.localStorage.getItem('tapride_mobile_session_v1');
-    if (!raw) return false;
-    const parsed = JSON.parse(raw) as { kind?: unknown };
-    return parsed?.kind === 'student';
+    if (!raw) return { kind: 'none' };
+    const parsed = JSON.parse(raw) as Partial<StoredMobileSession>;
+    if (parsed.kind === 'student' && typeof parsed.studentId === 'string' && parsed.studentId) {
+      return { kind: 'student', studentId: parsed.studentId };
+    }
+    if (parsed.kind === 'officer' && typeof parsed.email === 'string' && parsed.email) {
+      return { kind: 'officer', email: parsed.email };
+    }
   } catch {
-    return false;
+    // Ignore malformed session storage
   }
+  return { kind: 'none' };
 }
 
 export function App() {
@@ -157,7 +168,23 @@ export function App() {
               : seed.officerAccess,
         }
       : seed;
-    return initialRoute.phase ? setPhase(base, initialRoute.phase) : setPhase(base, 'iot');
+    const targetPhase: ImplementationPhase = initialRoute.phase ?? 'iot';
+    const phased =
+      base.phase !== targetPhase
+        ? { ...setPhase(base, targetPhase), updatedAt: persisted ? persisted.updatedAt : 0 }
+        : { ...base, updatedAt: persisted ? persisted.updatedAt : 0 };
+    const storedSession = readStoredMobileSession();
+    if (
+      storedSession.kind === 'student' &&
+      phased.students.some((s) => s.id === storedSession.studentId)
+    ) {
+      return {
+        ...phased,
+        activeStudentId: storedSession.studentId,
+        loggedOut: false,
+      };
+    }
+    return phased;
   });
   const [view] = useState<AppView>(initialRoute.isAdminRoute ? 'admin' : 'mobile');
   const [studentTab, setStudentTab] = useState<StudentTab>(() =>
@@ -176,6 +203,10 @@ export function App() {
   const [adminEmailInput, setAdminEmailInput] = useState('');
   const [adminPasswordInput, setAdminPasswordInput] = useState('');
   const [adminShowPassword, setAdminShowPassword] = useState(false);
+  const [adminDropdownOpen, setAdminDropdownOpen] = useState(false);
+  const [adminQuickAccounts, setAdminQuickAccounts] = useState<
+    Array<{ name: string; email: string; password: string }>
+  >([]);
   const [adminSubmitting, setAdminSubmitting] = useState(false);
   const [adminLoginError, setAdminLoginError] = useState('');
   const [adminLogoutConfirmOpen, setAdminLogoutConfirmOpen] = useState(false);
@@ -183,11 +214,15 @@ export function App() {
     initialRoute.isAdminRoute ? null : initialRoute.qrToken,
   );
   const [syncReady, setSyncReady] = useState(false);
+  const [sessionRevision, setSessionRevision] = useState(0);
 
   const isStandaloneMobile = view !== 'admin';
 
   const syncRef = useRef<SyncBridge | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const hasRemoteHydratedRef = useRef(false);
+  const hasLocalMutationRef = useRef(false);
+  const latestKnownTimestampRef = useRef<number>(state.updatedAt);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -201,11 +236,36 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    if (view !== 'admin' || adminAccount) return;
+    fetch('/api/admin-auth', { method: 'GET', cache: 'no-store' })
+      .then(async (res) => {
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          ok?: boolean;
+          accounts?: Array<{ name: string; email: string; password: string }>;
+        };
+        if (data.ok && Array.isArray(data.accounts)) {
+          setAdminQuickAccounts(data.accounts);
+        }
+      })
+      .catch(() => {
+        // Ignore when running offline
+      });
+  }, [view, adminAccount]);
+
+  useEffect(() => {
     const bridge = createSyncBridge(
       (remoteState) => {
-        setSyncReady(true);
+        latestKnownTimestampRef.current = Math.max(
+          latestKnownTimestampRef.current,
+          remoteState.updatedAt,
+        );
+        const isFirstHydration = !hasRemoteHydratedRef.current;
+        hasRemoteHydratedRef.current = true;
         setState((prev) => {
-          if (remoteState.updatedAt < prev.updatedAt) return prev;
+          if (!(isFirstHydration && !hasLocalMutationRef.current) && remoteState.updatedAt < prev.updatedAt) {
+            return prev;
+          }
           const normalizedStations = remoteState.stations.map((s) => ({
             ...s,
             active: s.active !== false,
@@ -231,12 +291,17 @@ export function App() {
           };
         });
       },
+      () => {},
       () => {
+        hasRemoteHydratedRef.current = true;
         setSyncReady(true);
       },
     );
     syncRef.current = bridge;
-    const fallbackTimer = window.setTimeout(() => setSyncReady(true), 1200);
+    const fallbackTimer = window.setTimeout(() => {
+      hasRemoteHydratedRef.current = true;
+      setSyncReady(true);
+    }, 4500);
     return () => {
       window.clearTimeout(fallbackTimer);
       bridge.close();
@@ -247,14 +312,57 @@ export function App() {
     };
   }, []);
 
-  // 1-second dynamic QR rotation countdown (only ticks while tab is visible)
+  // 1-second dynamic QR rotation countdown (only driven by Officer/Admin devices and synced on rotation)
   useEffect(() => {
     const id = window.setInterval(() => {
       if (document.visibilityState === 'hidden') return;
-      setState((prev) => tickQrCountdown(prev));
+      if (view !== 'admin' && readStoredMobileSession().kind !== 'officer') return;
+      setState((prev) => {
+        const next = tickQrCountdown(prev);
+        if (next.qrTokens !== prev.qrTokens) {
+          const monotonicTs = Math.max(next.updatedAt, latestKnownTimestampRef.current + 1);
+          const stamped = monotonicTs === next.updatedAt ? next : { ...next, updatedAt: monotonicTs };
+          latestKnownTimestampRef.current = stamped.updatedAt;
+          if (hasRemoteHydratedRef.current) {
+            queueMicrotask(() => {
+              syncRef.current?.publish(stamped);
+            });
+          }
+          return stamped;
+        }
+        return next;
+      });
     }, 1000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [view]);
+
+  useEffect(() => {
+    if (view === 'admin') return;
+    const launchQueue = (
+      window as unknown as {
+        launchQueue?: { setConsumer: (cb: (params: { targetURL?: string }) => void) => void };
+      }
+    ).launchQueue;
+    if (!launchQueue?.setConsumer) return;
+    launchQueue.setConsumer((params) => {
+      if (!params?.targetURL) return;
+      try {
+        const parsed = new URL(params.targetURL);
+        const qr = parsed.searchParams.get('qr')?.trim();
+        if (!qr) return;
+        setSyncReady(false);
+        setPendingQrToken(qr);
+        const bridge = syncRef.current;
+        if (bridge) {
+          void bridge.refreshNow().finally(() => setSyncReady(true));
+        } else {
+          setSyncReady(true);
+        }
+      } catch {
+        // Ignore malformed targetURL
+      }
+    });
+  }, [view]);
 
   useEffect(() => {
     saveStoredValue(STUDENT_TAB_KEY, studentTab);
@@ -282,8 +390,12 @@ export function App() {
   }, [adminTab]);
 
   const commitState = useCallback((next: TapRideState, options?: { force?: boolean }) => {
-    setState(next);
-    syncRef.current?.publish(next, options);
+    const monotonicTs = Math.max(next.updatedAt, latestKnownTimestampRef.current + 1);
+    const stamped = monotonicTs === next.updatedAt ? next : { ...next, updatedAt: monotonicTs };
+    latestKnownTimestampRef.current = stamped.updatedAt;
+    hasLocalMutationRef.current = true;
+    setState(stamped);
+    syncRef.current?.publish(stamped, options);
   }, []);
 
   const handleAction = useCallback(
@@ -349,11 +461,28 @@ export function App() {
 
   useEffect(() => {
     if (!pendingQrToken || !syncReady || view === 'admin') return;
-    if (!isStudentSessionStored()) return;
+    const stored = readStoredMobileSession();
+    if (stored.kind === 'none') return;
+    if (stored.kind === 'officer') {
+      setPendingQrToken(null);
+      showToast('Anda login sebagai Petugas Pos. Masuk akun Mahasiswa untuk scan QR.');
+      return;
+    }
+    if (state.activeStudentId !== stored.studentId || state.loggedOut) return;
+    const tokenToConsume = pendingQrToken;
     setPendingQrToken(null);
-    handleScanToken(pendingQrToken, 'qr');
+    handleScanToken(tokenToConsume, 'qr');
     setStudentTab('borrow');
-  }, [pendingQrToken, syncReady, view, state.activeStudentId, state.loggedOut, handleScanToken]);
+  }, [
+    pendingQrToken,
+    syncReady,
+    view,
+    sessionRevision,
+    state.activeStudentId,
+    state.loggedOut,
+    handleScanToken,
+    showToast,
+  ]);
 
   const handleCancelScanState = useCallback(() => {
     commitState(clearScanState(state));
@@ -600,6 +729,8 @@ export function App() {
       onRequestOfficerAccess={handleRequestOfficerAccess}
       onOpenWebAdmin={() => showToast('Akses Admin hanya melalui portal Admin khusus.')}
       onNotify={showToast}
+      pendingQrToken={pendingQrToken}
+      onSessionChange={() => setSessionRevision((n) => n + 1)}
       fullScreen={true}
     />
   );
@@ -635,19 +766,64 @@ export function App() {
             </div>
 
             <form onSubmit={handleAdminLoginSubmit} noValidate className="login-umy-form">
-              <div className="login-umy-pill">
-                <span className="login-umy-pill-icon">
-                  <User size={18} aria-hidden="true" />
-                </span>
-                <span className="login-umy-pill-divider" aria-hidden="true" />
-                <input
-                  id="adminWebEmail"
-                  className="login-umy-input"
-                  type="email"
-                  placeholder="Email"
-                  value={adminEmailInput}
-                  onChange={(ev) => setAdminEmailInput(ev.target.value)}
-                />
+              <div
+                className="login-umy-picker-wrap"
+                onMouseEnter={() => setAdminDropdownOpen(true)}
+                onMouseLeave={() => setAdminDropdownOpen(false)}
+              >
+                <div className="login-umy-pill">
+                  <span className="login-umy-pill-icon">
+                    <User size={18} aria-hidden="true" />
+                  </span>
+                  <span className="login-umy-pill-divider" aria-hidden="true" />
+                  <input
+                    id="adminWebEmail"
+                    className="login-umy-input"
+                    type="email"
+                    placeholder="Email"
+                    value={adminEmailInput}
+                    onFocus={() => setAdminDropdownOpen(true)}
+                    onChange={(ev) => setAdminEmailInput(ev.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="login-umy-eye"
+                    aria-label="Tampilkan daftar akun"
+                    onClick={() => setAdminDropdownOpen((prev) => !prev)}
+                  >
+                    <ChevronDown size={17} />
+                  </button>
+                </div>
+
+                {adminDropdownOpen ? (
+                  <div className="login-umy-dropdown" role="listbox" aria-label="Daftar akun">
+                    {adminQuickAccounts.length === 0 ? (
+                      <div className="muted" style={{ padding: '8px 10px', fontSize: 12 }}>
+                        Set <code>ADMIN_EMAIL</code> &amp; <code>ADMIN_PASSWORD</code> di Vercel
+                        Environment Variables untuk autofill akun.
+                      </div>
+                    ) : (
+                      adminQuickAccounts.map((acc) => (
+                        <button
+                          key={acc.email}
+                          type="button"
+                          className="login-umy-dropdown-item"
+                          onClick={() => {
+                            setAdminEmailInput(acc.email);
+                            setAdminPasswordInput(acc.password);
+                            setAdminLoginError('');
+                            setAdminDropdownOpen(false);
+                          }}
+                        >
+                          <div className="login-umy-dropdown-info">
+                            <span className="login-umy-dropdown-name">{acc.name}</span>
+                            <span className="login-umy-dropdown-email">{acc.email}</span>
+                          </div>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                ) : null}
               </div>
 
               <div className="login-umy-pill">
