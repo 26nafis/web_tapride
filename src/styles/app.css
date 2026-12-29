@@ -1405,7 +1405,7 @@ textarea:focus-visible {
   height: 100%;
   background: var(--accent);
   transform-origin: left center;
-  transition: transform 300ms linear, background-color 180ms var(--ease);
+  transition: transform 1000ms linear, background-color 180ms var(--ease);
 }
 
 .countdown-fill.low {

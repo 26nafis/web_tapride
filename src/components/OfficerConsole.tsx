@@ -272,13 +272,16 @@ export function OfficerConsole({
           >
             <div
               className={`countdown-fill${countdownLow ? ' low' : ''}`}
-              style={{ transform: `scaleX(${countdownFraction})` }}
+              style={{
+                transform: `scaleX(${countdownFraction})`,
+                transition:
+                  state.qrSecondsLeft >= QR_PERIOD_SECONDS ? 'none' : undefined,
+              }}
             />
           </div>
 
           <p className="qr-meta">
-            <strong className="tabular">{state.qrSecondsLeft} dtk</strong> ·{' '}
-            {tokenObj.usedCount}x dipakai · Berlaku untuk peminjaman dan pengembalian
+            <strong className="tabular">{state.qrSecondsLeft} dtk</strong>
           </p>
 
           <button
