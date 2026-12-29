@@ -617,13 +617,7 @@ export function OfficerConsole({
                 <>
                   <div className="card officer-mobile-card">
                     <div className="card-header" style={{ marginBottom: 0 }}>
-                      <div>
-                        <h3 className="card-title">Riwayat transaksi pos</h3>
-                        <p className="card-desc">Ketuk transaksi untuk melihat rincian</p>
-                      </div>
-                      <span className="badge badge-neutral tabular">
-                        {state.history.length} tercatat
-                      </span>
+                      <h3 className="card-title">Riwayat transaksi pos</h3>
                     </div>
                   </div>
 
